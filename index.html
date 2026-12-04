@@ -214,7 +214,7 @@ canvas.live.shp{opacity:1}
 .fgrid .fp img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 .fgrid .fp[aria-pressed=true]{background:#2f2a52;border-color:#a06bff;color:inherit}
 .flab{font:600 14px "Noto Kufi Arabic",sans-serif;color:var(--mute);margin:0 4px 8px}
-.note{-webkit-touch-callout:none}.note.dragging{opacity:.3;transform:scale(.95)}
+.note{-webkit-touch-callout:none;-webkit-user-drag:none}.note img{-webkit-user-drag:none;pointer-events:none}.note.dragging{opacity:.3;transform:scale(.95)}
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 .dg{position:fixed;z-index:60;pointer-events:none;margin:0;transition:none!important;transform:scale(1.07) rotate(2.5deg);animation:glowc 2.4s linear infinite}
 .dg::after{content:"";position:absolute;inset:0;padding:4px;border-radius:inherit;background:conic-gradient(from var(--ang),#ff7ac6,#a06bff,#5b9bff,#a06bff,#ff7ac6);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:spin 2.4s linear infinite;pointer-events:none}
@@ -313,7 +313,7 @@ canvas.live.shp{opacity:1}
 .ib[data-t][data-d]::after{content:"";position:absolute;top:5px;inset-inline-end:5px;width:7px;height:7px;border-radius:50%;background:#ff7ac6;box-shadow:0 0 6px #ff7ac6}
 .ib[data-t]{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* ===== زر التحديث: دوامة الكريستال السكري (فوق زر المنزل) ===== */
-#upd{position:fixed;inset-inline-end:9px;bottom:104px;width:94px;height:94px;z-index:6;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;border-radius:50%;outline-offset:2px}
+#upd{position:fixed;inset-inline-end:9px;bottom:104px;width:94px;height:94px;z-index:6;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none;border-radius:50%;outline-offset:2px}#upd.fly{cursor:grabbing}#upd.fly .lw{animation:none!important}
 #upd .vs{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;transform:scale(.55);display:flex;align-items:center;justify-content:center}
 #upd svg{width:100%;height:100%;stroke:none;fill:none;overflow:visible;filter:drop-shadow(0 0 7px rgba(190,130,255,.55))}
 #upd svg image{stroke:none}
@@ -327,7 +327,7 @@ canvas.live.shp{opacity:1}
 #upd .lw{position:relative;width:78px;height:142px;z-index:15;transform-origin:50% 88%;will-change:transform}
 #upd .lh{transform-box:view-box;transform-origin:187px 187px}
 .state-idle .vh{opacity:.55;animation:haloRotate 9s linear infinite}
-.state-idle .lw{animation:cosmicLevitate 3.4s ease-in-out infinite}
+.state-idle .lw{animation:cosmicLevitate 3.2s ease-in-out infinite}
 .state-charge .lw{animation:chargeSquash .24s cubic-bezier(.34,1.56,.64,1) forwards}
 .state-charge .ve{opacity:1;transform:scale(.88) rotate(90deg)}
 .state-vortex .lw{animation:wandConduct .9s ease-in-out infinite alternate}
@@ -338,7 +338,7 @@ canvas.live.shp{opacity:1}
 .state-pop .sh{animation:sheenDiagonal .55s ease-out forwards}
 .state-err .lw{animation:vShake .55s ease 1}
 @keyframes haloRotate{0%{transform:rotate(-18deg) scale(1)}50%{transform:rotate(162deg) scale(1.04)}100%{transform:rotate(342deg) scale(1)}}
-@keyframes cosmicLevitate{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+@keyframes cosmicLevitate{0%,100%{transform:translate(0,0) rotate(-2.6deg)}25%{transform:translate(2px,-5px) rotate(0)}50%{transform:translate(0,-10px) rotate(2.6deg)}75%{transform:translate(-2px,-5px) rotate(0)}}
 @keyframes chargeSquash{0%{transform:translateY(0) scale(1,1) rotate(0)}100%{transform:translateY(11px) scale(1.1,.84) rotate(-14deg)}}
 @keyframes wandConduct{0%{transform:translateY(-10px) rotate(-7deg)}100%{transform:translateY(-14px) rotate(7deg)}}
 @keyframes hypnoticVortexSpin{0%{transform:rotate(0) scale(1.06)}50%{transform:rotate(180deg) scale(1.12)}100%{transform:rotate(360deg) scale(1.06)}}
@@ -1077,19 +1077,30 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 </script>
 <script>
 let dragEnd=0;
-function holdDrag(e,x){let t=0,sx=0,sy=0;const stop=()=>clearTimeout(t);
+let holdOn=false;
+// يمنع المتصفح من تحويل السحب إلى تمرير بعد بدء الضغط المطوّل (مسجَّل مرة واحدة وغير سلبي)
+document.addEventListener('touchmove',ev=>{if(holdOn&&ev.cancelable)ev.preventDefault()},{passive:false,capture:true});
+function holdDrag(e,x){let t=0,sx=0,sy=0,act=false;const stop=()=>clearTimeout(t);
  e.addEventListener('contextmenu',ev=>ev.preventDefault());
+ e.addEventListener('dragstart',ev=>ev.preventDefault());
  e.addEventListener('pointerdown',ev=>{if(ev.button||ev.target.closest('.dots'))return;sx=ev.clientX;sy=ev.clientY;stop();t=setTimeout(start,380)});
- e.addEventListener('pointermove',ev=>{if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>10)stop()});e.addEventListener('pointerup',stop);e.addEventListener('pointercancel',stop);
- function start(){const r=e.getBoundingClientRect(),g=e.cloneNode(true);g.className='note dg';g.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';document.body.append(g);e.classList.add('dragging');navigator.vibrate&&navigator.vibrate(18);say('اسحب إلى مجلد ثم أفلت');
-  const ox=sx-r.left,oy=sy-r.top;let px=sx,py=sy,tg=null,raf=0;
-  const hit=()=>{const z=document.elementFromPoint(px,py),h=z&&(z.closest('.fold')||z.closest('#fback')||z.closest('#home'));return h&&!h.hidden&&h.dataset.fid!==x.f?h:null};
-  const move=ev=>{px=ev.clientX;py=ev.clientY;g.style.left=px-ox+'px';g.style.top=py-oy+'px';const h=hit();if(h!==tg){tg&&tg.classList.remove('drop');tg=h;tg&&tg.classList.add('drop')}};
+ e.addEventListener('pointermove',ev=>{if(!act&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>10)stop()});
+ e.addEventListener('pointerup',()=>{if(!act)stop()});e.addEventListener('pointercancel',()=>{if(!act)stop()});
+ function start(){if(act)return;act=true;holdOn=true;
+  const r=e.getBoundingClientRect(),g=e.cloneNode(true);g.className='note dg';g.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';document.body.append(g);e.classList.add('dragging');navigator.vibrate&&navigator.vibrate(18);say('اسحب إلى مجلد ثم أفلت');
+  const ox=sx-r.left,oy=sy-r.top;let px=sx,py=sy,tg=null,raf=0,done=false;
+  const hit=()=>{g.style.display='none';const z=document.elementFromPoint(px,py);g.style.display='';const h=z&&(z.closest('.fold')||z.closest('#fback')||z.closest('#home'));return h&&!h.hidden&&h.dataset.fid!==x.f?h:null};
+  const upd=(cx,cy)=>{px=cx;py=cy;g.style.left=px-ox+'px';g.style.top=py-oy+'px';const h=hit();if(h!==tg){tg&&tg.classList.remove('drop');tg=h;tg&&tg.classList.add('drop')}};
+  const pm=ev=>upd(ev.clientX,ev.clientY);
+  const tm=ev=>{const c=ev.touches[0];if(c)upd(c.clientX,c.clientY)};
   const tick=()=>{const L=$('lib');if(py<90)L.scrollBy(0,-14);else if(py>innerHeight-90)L.scrollBy(0,14);raf=requestAnimationFrame(tick)};tick();
-  const tm=ev=>{ev.cancelable&&ev.preventDefault()};
-  const end=ev=>{cancelAnimationFrame(raf);['pointermove','pointerup','pointercancel'].forEach((n,k)=>document.removeEventListener(n,[move,end,end][k]));document.removeEventListener('touchmove',tm);g.remove();e.classList.remove('dragging');tg&&tg.classList.remove('drop');dragEnd=Date.now();say('');
-   if(ev.type==='pointerup'&&tg){if(tg.dataset.fid){const f=fo(tg.dataset.fid);x.f=tg.dataset.fid;store();library();say('نُقل إلى «'+f.name+'»');setTimeout(()=>say(''),2500)}else if(x.f){delete x.f;store();library();say('نُقل إلى الرئيسية');setTimeout(()=>say(''),2500)}}};
-  document.addEventListener('pointermove',move);document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);document.addEventListener('touchmove',tm,{passive:false})}}
+  const finish=ok=>{if(done)return;done=true;act=false;holdOn=false;cancelAnimationFrame(raf);
+   document.removeEventListener('pointermove',pm);document.removeEventListener('pointerup',pu);document.removeEventListener('touchmove',tm);document.removeEventListener('touchend',te);document.removeEventListener('touchcancel',tc);window.removeEventListener('blur',tc);
+   g.remove();e.classList.remove('dragging');tg&&tg.classList.remove('drop');dragEnd=Date.now();say('');
+   if(ok&&tg){if(tg.dataset.fid){const f=fo(tg.dataset.fid);x.f=tg.dataset.fid;store();library();say('نُقل إلى «'+f.name+'»');setTimeout(()=>say(''),2500)}else if(x.f){delete x.f;store();library();say('نُقل إلى الرئيسية');setTimeout(()=>say(''),2500)}}};
+  const pu=()=>finish(true),te=()=>finish(true),tc=()=>finish(false);
+  // pointercancel يُتجاهل أثناء السحب (المتصفح يطلقه عند بدء التمرير)؛ الإنهاء عبر pointerup/touchend
+  document.addEventListener('pointermove',pm);document.addEventListener('pointerup',pu);document.addEventListener('touchmove',tm,{passive:false});document.addEventListener('touchend',te);document.addEventListener('touchcancel',tc);window.addEventListener('blur',tc)}}
 document.querySelectorAll('.shb').forEach(e=>e.onclick=()=>{shp=e.dataset.sh;tools()});
 // ===== محرّر النص: اضغط لإضافة نص، اسحب المقبض العلوي للتحريك، الزوايا للتحجيم، والشريط للتنسيق =====
 let backTool=null;function reveal(){if(!te)return;const v=$('view'),vr=v.getBoundingClientRect(),br=te.frame.getBoundingClientRect();v.scrollTop+=br.top-(vr.top+270)}
@@ -1316,7 +1327,7 @@ window.TMpen={close};
 <script>
 // ===== التحقق من التحديث: دوامة الكريستال السكري =====
 (()=>{
-const APP_VER=43;                 // يجب أن يطابق رقم الإصدار في sw.js وversion.json
+const APP_VER=44;                 // يجب أن يطابق رقم الإصدار في sw.js وversion.json
 const UPDATE_REPO='';             // يُملأ تلقائياً أثناء بناء الـ APK على GitHub Actions (اسم-الحساب/اسم-المستودع). لا تكتبه يدوياً
 const box=$('upd'),vs=box.querySelector('.vs'),ob=box.querySelector('.ob'),of=box.querySelector('.of'),lab=$('updl'),labT=lab.querySelector('span'),dot=lab.querySelector('i');
 let busy=false,raf=0,t0=0,snap=false,snapP=0,lt=0;
@@ -1387,7 +1398,42 @@ async function run(){if(busy)return;busy=true;let repo=null;
  if(after)after();
  if(ok&&after&&!repo)return; // الصفحة تُعاد
  stage('state-idle');busy=false}
-box.addEventListener('click',run);
+
+// ---- تحريك المصاصة في أي مكان وارتدادها عند الرمي ----
+let dragT=0;
+(()=>{const SZ=94,KEY='tm-upd-pos';let x=0,y=0,vx=0,vy=0,pid=null,sx=0,sy=0,ox=0,oy=0,moved=false,fly=0,pts=[],custom=false;
+ const maxX=()=>Math.max(0,innerWidth-SZ),maxY=()=>Math.max(0,innerHeight-SZ),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+ const place=()=>{box.style.left=x.toFixed(1)+'px';box.style.top=y.toFixed(1)+'px';box.style.insetInlineEnd='auto';box.style.bottom='auto';custom=true;tag()};
+ const tilt=d=>{box.style.transform=d?'rotate('+clamp(d,-16,16).toFixed(1)+'deg)':''};
+ // مكان الرسالة بجوار المصاصة
+ function tag(){if(!custom||!lab.classList.contains('show'))return;const w=lab.offsetWidth,h=lab.offsetHeight;let ly=y-h-8;if(ly<8)ly=y+SZ+4;
+  lab.style.insetInlineEnd='auto';lab.style.bottom='auto';lab.style.left=clamp(x+SZ/2-w/2,8,innerWidth-w-8)+'px';lab.style.top=clamp(ly,8,innerHeight-h-8)+'px'}
+ new MutationObserver(tag).observe(lab,{attributes:true,attributeFilter:['class']});
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({x:x/Math.max(1,maxX()),y:y/Math.max(1,maxY())}))}catch(_){}};
+ try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&isFinite(s.x)&&isFinite(s.y)){x=clamp(s.x,0,1)*maxX();y=clamp(s.y,0,1)*maxY();place()}}catch(_){}
+ addEventListener('resize',()=>{if(!custom)return;x=clamp(x,0,maxX());y=clamp(y,0,maxY());place()});
+ function glide(){let last=performance.now();cancelAnimationFrame(fly);
+  const step=now=>{const dt=Math.min(.033,(now-last)/1000);last=now;x+=vx*dt;y+=vy*dt;let hit=false;
+   if(x<0){x=0;vx=Math.abs(vx)*.72;hit=true}else if(x>maxX()){x=maxX();vx=-Math.abs(vx)*.72;hit=true}
+   if(y<0){y=0;vy=Math.abs(vy)*.72;hit=true}else if(y>maxY()){y=maxY();vy=-Math.abs(vy)*.72;hit=true}
+   if(hit&&Math.hypot(vx,vy)>260&&navigator.vibrate)navigator.vibrate(8);
+   const f=Math.pow(.992,dt*60);vx*=f;vy*=f;place();tilt(vx*.012);
+   if(Math.hypot(vx,vy)<18){vx=vy=0;tilt(0);box.classList.remove('fly');save();return}
+   fly=requestAnimationFrame(step)};fly=requestAnimationFrame(step)}
+ box.addEventListener('pointerdown',e=>{if(e.button)return;cancelAnimationFrame(fly);const r=box.getBoundingClientRect();x=r.left;y=r.top;pid=e.pointerId;sx=e.clientX;sy=e.clientY;ox=sx-x;oy=sy-y;moved=false;vx=vy=0;pts=[[performance.now(),sx,sy]];try{box.setPointerCapture(pid)}catch(_){}});
+ box.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;
+  if(!moved){if(Math.hypot(e.clientX-sx,e.clientY-sy)<7)return;moved=true;box.classList.add('fly')}
+  e.preventDefault();x=clamp(e.clientX-ox,0,maxX());y=clamp(e.clientY-oy,0,maxY());const n=performance.now();pts.push([n,e.clientX,e.clientY]);while(pts.length>2&&n-pts[0][0]>110)pts.shift();place();
+  const p=pts[0],q=pts[pts.length-1],dt=Math.max(16,q[0]-p[0])/1000;tilt((q[1]-p[1])/dt*.012)});
+ const up=e=>{if(e.pointerId!==pid)return;pid=null;try{box.releasePointerCapture(e.pointerId)}catch(_){}
+  if(!moved)return;
+  dragT=Date.now();const n=performance.now(),p=pts[0],q=pts[pts.length-1];
+  if(e.type==='pointerup'&&n-q[0]<90&&pts.length>1){const dt=Math.max(16,q[0]-p[0])/1000;vx=clamp((q[1]-p[1])/dt,-3200,3200);vy=clamp((q[2]-p[2])/dt,-3200,3200)}else vx=vy=0;
+  if(Math.hypot(vx,vy)>60)glide();else{tilt(0);box.classList.remove('fly');save()}};
+ box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+ box.addEventListener('contextmenu',e=>e.preventDefault());
+})();
+box.addEventListener('click',()=>{if(Date.now()-dragT<400)return;run()});
 box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run()}});
 window.TMupd={run,ver:APP_VER};
 })();
