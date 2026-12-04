@@ -108,6 +108,25 @@ input[type=range]{accent-color:var(--accent);border:0;background:transparent;wid
 .si{flex:none;width:54px;min-height:54px;height:54px;border-radius:14px;border:2px solid transparent;background:#1f232b;font-size:30px;line-height:1;padding:0;display:grid;place-items:center;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
 .si[aria-pressed=true]{border-color:#6aa5ff;background:#1f232b;color:inherit}
 .si.lb{width:auto;min-width:64px;padding:0 14px;font:700 15px "Noto Kufi Arabic",sans-serif;color:#fff}
+/* ===== ملصقات v39: ألوان بنفسجية + معرض + مجموعات ===== */
+#cats button{color:#c9b3ff}
+#cats .gc{background:rgba(160,107,255,.2);color:#ecdfff}
+#cats .gal,#cats .lk{background:rgba(160,107,255,.32);color:#fff}
+#cats button[aria-pressed=true],.ltabs button[aria-pressed=true]{background:linear-gradient(135deg,#ff6fb5,#a06bff 55%,#5b9bff);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(160,107,255,.45)}
+.ltabs button{background:#2a1f52;color:#d9c9ff}.ltabs .gc{background:#3a2a74;color:#fff}
+.si{position:relative;background:#2a1f52}
+.si[aria-pressed=true]{border-color:#c9a8ff;background:#3a2a74;box-shadow:0 0 0 2px rgba(160,107,255,.35)}
+.si img{width:42px;height:42px;object-fit:contain;pointer-events:none}
+.si.big{width:100%;height:auto;aspect-ratio:1;min-height:0;font-size:34px}.si.big img{width:78%;height:78%}
+.si.sel{border-color:#ff6fb5;background:#4a2a7e}.si.sel::after{content:"✓";position:absolute;top:2px;inset-inline-start:3px;min-width:20px;height:20px;border-radius:10px;background:#ff6fb5;color:#fff;font:700 13px/20px sans-serif;text-align:center}
+.lg2{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+.gbar{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}.gbar button,.gpanel button,.lbody>button.main{min-height:40px;border-radius:20px;padding:0 14px;font-size:14px;border:0;background:#2a1f52;color:#e6d6ff}
+.gbar button.main,.gpanel button.main,.lbody>button.main{background:linear-gradient(135deg,#ff6fb5,#a06bff 55%,#5b9bff);color:#fff}
+.gpanel{margin-bottom:6px}.gpanel .lchips{margin-top:4px}.gpanel button.gc{background:#3a2a74}
+.lbody>button.main{display:block;width:100%;margin:8px 0}
+.gpick{margin:6px 0}.gpick select{min-height:40px;border-radius:12px;background:#2a1f52;color:#fff;border:1px solid #4a3a8a;padding:0 10px;margin-inline-start:6px;max-width:60%}
+.lmsg{position:sticky;top:0;z-index:2;background:#3a2a74;color:#f1e8ff;border-radius:10px;padding:6px 10px;margin:0 0 6px;font-size:13px}.lmsg:empty{display:none}
+.lc.in{border-color:#a06bff}.lc .ck,.lc .li2{background:#6d3fd6}.lc.in .ck{background:#16a34a}
 #selbar{flex-wrap:wrap;justify-content:center;border-radius:22px;padding:8px}
 #tr{flex-direction:column;align-items:stretch;border-radius:18px;padding:8px;gap:6px}.trh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.trh select{min-height:38px;border-radius:12px;padding:0 8px}.trh button,.trh a{min-height:38px;display:inline-flex;align-items:center;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;font-size:14px}#trx{margin-inline-start:auto}
 #trout{max-height:150px;overflow:auto;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);line-height:1.8;white-space:pre-wrap;user-select:text;-webkit-user-select:text}#trout.err{color:var(--danger)}
@@ -740,23 +759,19 @@ async function importImages(files,label,scan){if(!files.length)return;say('جا�
  catch(_){say('تعذّر فتح الصورة.')}}
 [['cam','صورة',0],['scan','مسح',1],['gal','صور',0]].forEach(([id,label,scan])=>$(id).onchange=e=>{const f=[...e.target.files];e.target.value='';importImages(f,label,scan)});
 async function doBackup(){const d=JSON.parse(JSON.stringify(books));for(const n of d)for(const p of n.pages||[])if(p.img){p.data=await asData(await raw(p.img));p.words=await raw('txt:'+p.img)}
- d.push({name:'stk-library',folder:true,__stk:await Promise.all(lib.map(async it=>({...it,data:await asData(await raw('stk:'+it.id))})))});download(URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'})),'daftari-backup.json')}
+ d.push({name:'stk-library',folder:true,__stk:await Promise.all(lib.map(async it=>({...it,data:await asData(await raw('stk:'+it.id))})))});d.push({name:'stk-groups',folder:true,__grp:grp});download(URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'})),'daftari-backup.json')}
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{let d=JSON.parse(await f.text());const packs=Array.isArray(d)?d.filter(n=>n&&n.__stk):[];d=Array.isArray(d)?d.filter(n=>!(n&&n.__stk)):d;if(!Array.isArray(d)||!d.every(n=>typeof n.name==='string'&&(n.folder||(Array.isArray(n.pages)&&n.pages.length&&n.pages.every(p=>Array.isArray(p.s))))))throw 0;
+ try{let d=JSON.parse(await f.text());const packs=Array.isArray(d)?d.filter(n=>n&&n.__stk):[],gps=Array.isArray(d)?d.filter(n=>n&&n.__grp):[];d=Array.isArray(d)?d.filter(n=>!(n&&(n.__stk||n.__grp))):d;if(!Array.isArray(d)||!d.every(n=>typeof n.name==='string'&&(n.folder||(Array.isArray(n.pages)&&n.pages.length&&n.pages.every(p=>Array.isArray(p.s))))))throw 0;
   const ids={};d.forEach(n=>{const o=n.id;n.id=uid();if(n.folder&&o)ids[o]=n.id});d.forEach(n=>{if(n.f)n.f=ids[n.f]||null});
   for(const n of d)for(const p of n.pages||[]){if(p.data){mem[p.img]=p.data;await io('readwrite',o=>o.put(p.data,p.img));delete p.data}if(p.img&&p.words){mem['txt:'+p.img]=p.words;await io('readwrite',o=>o.put(p.words,'txt:'+p.img));delete p.words}}
   for(const pk of packs)for(const it of pk.__stk){if(!it.data||!it.id)continue;let v=it.data;if(typeof v==='string'){v=await (await fetch(v)).blob()}mem['stk:'+it.id]=v;await io('readwrite',o=>o.put(v,'stk:'+it.id));delete it.data;if(!lib.some(x=>x.id===it.id))lib.push(it)}
-  if(packs.length){await saveLib();stkUI()}
+  if(packs.length)await saveLib();if(gps.length){for(const pk of gps)for(const g0 of pk.__grp||[]){if(!g0||!g0.id||!Array.isArray(g0.it))continue;const ex=grp.find(x=>x.id===g0.id);if(ex)g0.it.forEach(r=>{if(!ex.it.some(y=>rk(y)===rk(r)))ex.it.push(r)});else grp.push(g0)}await saveGrp()}if(packs.length||gps.length)stkUI();
   books=books.concat(d);store();library();say('تمت إضافة الدفاتر من النسخة.')}catch(_){say('هذا الملف ليس نسخة احتياطية صالحة.')}};
 // ===== أدوات الكتابة الجديدة + الملصقات =====
-const STK={
-'حيوانات':['🐄','🐮','🐂','🐎','🐴','🐑','🐐','🐖','🐷','🐪','🐕','🐶','🐈','🐱','🐓','🐔','🐇','🦆','🦃','🐟','🦜','🦌','🐢','🐍','🐝','🦙'],
-'أدوية وأدوات':['💉','💊','🩺','🩹','🌡️','🧴','🩸','💧','🧤','😷','✂️','⚕️','🚑','🏥','🧰'],
-'أعضاء وجسم':['🫀','🫁','🧠','🦴','🦷','👁️','👂','👃','🦵','🦶','💪','🧬'],
-'مختبر':['🔬','🧪','🧫','🦠','🧬','🩻','⚗️','🧮','📊','📈','📋','🔎'],
+const STK0={
 'تنبيه':['⚠️','☣️','☢️','🚫','❗','❓','✅','❌','⭐','📌','💡','⏰','📅','🔴','🟢','🟡'],
 'وسوم':[['مهم','#dc2626'],['تحذير','#ea580c'],['جرعة','#2563eb'],['أعراض','#7c3aed'],['تشخيص','#0f766e'],['علاج','#16a34a'],['وقاية','#0891b2'],['تطعيم','#65a30d'],['فترة سحب','#b45309'],['سمّية','#be123c'],['مضاد حيوي','#0d9488'],['مسكّن','#9333ea'],['IM','#1d4ed8'],['IV','#1d4ed8'],['SC','#1d4ed8'],['PO','#1d4ed8'],['mg/kg','#475569'],['mL','#475569'],['q12h','#475569'],['q24h','#475569']]};
-let stk=null,mv=null,ske=null,pz=null,ro=false,beforeRo='pen',prevTool='pen',cat='حيوانات';
+let stk=null,mv=null,ske=null,pz=null,ro=false,beforeRo='pen',prevTool='pen',cat='طبي وأدوات';
 const mctx=document.createElement('canvas').getContext('2d'),emojiFont='"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif',badgeFont='"Noto Kufi Arabic","Noto Sans Arabic",sans-serif';
 function stkHalf(k){if(k.i){const r=k.ar||1,h=k.w/2;return r>=1?[h,h/r]:[h*r,h]}if(k.e)return[k.w*.55,k.w*.55];const h=k.w*.5;mctx.font='700 '+h*.62+'px '+badgeFont;return[(mctx.measureText(k.l).width+h*.9)/2,h/2]}
 const hitStk=(k,x,y)=>{const[a,c]=stkHalf(k),r=k.r||0,dx=x-k.x,dy=y-k.y,u=dx*Math.cos(r)+dy*Math.sin(r),v=-dx*Math.sin(r)+dy*Math.cos(r);return Math.abs(u)<a+12&&Math.abs(v)<c+12};
@@ -767,12 +782,92 @@ function stkDraw(g,k){g.save();g.textAlign='center';g.textBaseline='middle';g.tr
  g.restore()}
 async function flat(p){const g=await sheet(p),l=document.createElement('canvas');l.width=W;l.height=H;const q=l.getContext('2d');p.s.forEach(k=>draw(q,k));g.getContext('2d').drawImage(l,0,0);return g}
 async function dropAt(p,x,y){try{const g=await flat(p),d=g.getContext('2d').getImageData(Math.max(0,Math.min(W-1,x)),Math.max(0,Math.min(H-1,y)),1,1).data,v='#'+[d[0],d[1],d[2]].map(n=>n.toString(16).padStart(2,'0')).join('');tool=prevTool;pick(v);$('hint').textContent='تم اختيار اللون';setTimeout(()=>{if($('hint').textContent==='تم اختيار اللون')$('hint').textContent=''},1500)}catch(_){tool=prevTool;tools()}}
+// ===== كتالوج الملصقات الكبير (رموز OpenMoji/Unicode). تظهر فوراً كإيموجي، ويمكن تنزيلها كصور إلى «مكتبتي» =====
+const CATP={
+'طبي وأدوات':'1F489 حقنة,1F48A حبة دواء,1FA7A سماعة طبية,1FA79 لاصق طبي,1FA78 قطرة دم,1FA7B أشعة سينية,1FA7C عكاز,1F637 كمامة,1F9EA أنبوب اختبار,1F9F4 زجاجة,1F9FC صابون,1F9FD إسفنجة,1F9F7 دبوس أمان,1F9F0 صندوق أدوات,1F3E5 مستشفى,1F691 سيارة إسعاف,1F6A8 إنذار,1F9BE ذراع صناعية,1F9BF ساق صناعية,1F9AF عصا,1F52A سكين,1F527 مفتاح ربط,1F529 صامولة,1F9F2 مغناطيس,1F4CB لوحة ملاحظات,1F4DD ملاحظة,1F4C5 تقويم,1F4C6 تقويم يومي,23F0 منبّه,231B ساعة رملية,23F3 ساعة رملية جارية',
+'تشريح وأعضاء':'1F9E0 دماغ,1FAC0 قلب,1FAC1 رئتان,1F9B4 عظم,1F9B7 سن,1F9B6 قدم,1F9B5 ساق,1F4AA عضلة,1F440 عينان,1F442 أذن,1F443 أنف,1F445 لسان,1F444 فم,1F9BB أذن بسماعة,1F9EC حمض نووي,1F9A0 ميكروب,1F463 آثار أقدام,1F43E آثار مخالب,1F4A9 براز,1F4A7 قطرة,1FA78 دم',
+'مختبر وتحاليل':'1F52C مجهر,1F52D تلسكوب,1F9EB طبق بتري,1F9EA أنبوب,1F9EC DNA,1F9A0 فيروس/بكتيريا,1F9EE عداد,1F9FE نتيجة,1F4CA أعمدة بيانية,1F4C8 منحنى صاعد,1F4C9 منحنى هابط,1F4CB قائمة,1F50D بحث,1F50E تكبير,1F4D1 صفحات,1F4C4 صفحة,1F4C1 مجلد,1F4C2 مجلد مفتوح,1F4BE قرص,1F4BB حاسوب,1F9F4 محلول,1F4A7 سائل,1F4A0 بلورة,1F4A1 فكرة',
+'أعراض وحالات':'1F912 حمّى,1F915 إصابة رأس,1F922 غثيان,1F92E قيء,1F927 عطس,1F975 حرارة مرتفعة,1F976 برودة,1F974 دوار,1F635 إغماء,1F637 كمامة,1F4A4 خمول,1F4A2 غضب,1F4A5 صدمة,1F4A8 نفَس,1F4A6 رذاذ,1F525 التهاب,1F62B إرهاق,1F62D بكاء,1F616 انزعاج,1F623 ألم,1F628 خوف,1F631 هلع,1F480 نفوق,1F4A9 إسهال,1FA78 نزيف,1F4A7 سوائل,1F9A0 عدوى',
+'مزرعة وماشية':'1F404 بقرة,1F42E رأس بقرة,1F402 ثور,1F403 جاموس,1F40E حصان,1F434 رأس حصان,1F993 حمار وحشي,1F416 خنزير,1F437 رأس خنزير,1F43D أنف خنزير,1F417 خنزير بري,1F411 نعجة,1F40F كبش,1F410 ماعز,1F42A جمل,1F42B جمل بسنامين,1F999 لاما,1F992 زرافة,1F418 فيل,1F98F وحيد القرن,1F99B فرس النهر,1F98C غزال,1F9AC بيسون,1F69C جرار,1F95B حليب,1F9C0 جبن,1F37C رضاعة,1F33E قمح,1FAA3 دلو,1F9FA سلة,1F6D6 كوخ,1F3E1 بيت وحديقة',
+'دواجن وطيور':'1F413 ديك,1F414 دجاجة,1F423 كتكوت يفقس,1F424 كتكوت,1F425 كتكوت أمامي,1F95A بيضة,1F373 بيضة مقلية,1F357 فخذ دجاج,1F356 لحم,1F986 بطة,1F9A2 بجعة,1F983 ديك رومي,1F426 طائر,1F99C ببغاء,1F985 نسر,1F989 بومة,1F99A طاووس,1F9A9 فلامنغو,1F427 بطريق,1F9A4 دودو,1FAB6 ريشة,1F4A9 زرق',
+'حيوانات أليفة':'1F415 كلب,1F436 رأس كلب,1F429 بودل,1F9AE كلب مرشد,1F408 قط,1F431 رأس قط,1F63A قط مبتسم,1F63B قط عاشق,1F640 قط خائف,1F63F قط حزين,1F407 أرنب,1F430 رأس أرنب,1F439 هامستر,1F42D فأر,1F401 فأر,1F400 جرذ,1F994 قنفذ,1F43E آثار مخالب,1F9B4 عظمة,1F41F سمكة,1F420 سمكة زينة,1F99C ببغاء,1F422 سلحفاة,1F40D ثعبان',
+'حيوانات برية':'1F43A ذئب,1F98A ثعلب,1F43B دب,1F43C باندا,1F428 كوالا,1F42F نمر,1F981 أسد,1F406 فهد,1F405 نمر,1F412 قرد,1F435 رأس قرد,1F98D غوريلا,1F9A7 إنسان الغاب,1F998 كنغر,1F987 خفاش,1F99D راكون,1F9A6 قضاعة,1F9A5 كسلان,1F9A8 ظربان,1F9AB سمور,1F984 يونيكورن,1F409 تنين',
+'زواحف وبحرية':'1F422 سلحفاة,1F40D ثعبان,1F98E سحلية,1F40A تمساح,1F438 ضفدع,1F995 ديناصور,1F996 ديناصور ضخم,1F41F سمكة,1F420 سمكة استوائية,1F421 سمكة منتفخة,1F988 قرش,1F42C دلفين,1F433 حوت,1F40B حوت أزرق,1F419 أخطبوط,1F991 حبّار,1F990 جمبري,1F980 سلطعون,1F99E كركند,1F41A صدفة,1F9AD فقمة',
+'حشرات وطفيليات':'1F41D نحلة,1F41B يرقة,1F98B فراشة,1F40C حلزون,1F41E دعسوقة,1F41C نملة,1F997 جندب,1F982 عقرب,1F99F بعوضة,1FAB0 ذبابة,1FAB1 دودة,1FAB2 خنفساء,1FAB3 صرصور,1F9A0 ميكروب,1F9EB طبق مزرعة,1F52C مجهر',
+'أعلاف وتغذية':'1F33E سنابل,1F33D ذرة,1F955 جزر,1F34E تفاح أحمر,1F34F تفاح أخضر,1F966 بروكلي,1F96C خس,1F952 خيار,1F345 طماطم,1F95C فول سوداني,1F330 كستناء,1F344 فطر,1F34C موز,1F34A برتقال,1F34B ليمون,1F347 عنب,1F349 بطيخ,1F353 فراولة,1F351 خوخ,1F95D كيوي,1F96D مانجو,1F34D أناناس,1F965 جوز هند,1F95B كوب حليب,1F37C رضاعة,1F9C2 ملح,1F6B0 ماء صالح,1F33F أعشاب,1F340 برسيم,1F331 شتلة,1F954 بطاطس,1F360 بطاطا حلوة,1F9C4 ثوم,1F9C5 بصل,1F35E خبز,1F969 شريحة لحم',
+'نباتات وطقس':'1F331 شتلة,1F332 صنوبر,1F333 شجرة,1F334 نخلة,1F335 صبار,1F33B عباد الشمس,1F33C زهرة,1F337 توليب,1F339 وردة,1F33A هيبسكس,1F338 زهر الكرز,1F340 برسيم,1F341 ورقة قيقب,1F342 ورقة ساقطة,1F343 أوراق,1FAB4 نبتة أصيص,1FAB5 جذع,1F31E شمس,1F31D قمر مكتمل,1F319 هلال,1F31F نجمة لامعة,26C5 غائم جزئياً,2614 مطر,26A1 برق,1F525 نار,1F30A موجة,1F308 قوس قزح,26C4 رجل ثلج,1F30D الأرض',
+'علامات وإشارات':'2757 تعجب,2753 استفهام,2705 صح,274C خطأ,274E زر خطأ,2B50 نجمة,1F6AB ممنوع,1F6D1 توقف,26D4 دخول ممنوع,1F198 استغاثة,1F6A8 إنذار,1F514 جرس,1F515 جرس صامت,1F4CC دبوس,1F4CD موقع,1F516 علامة,1F512 قفل,1F513 قفل مفتوح,1F511 مفتاح,1F4E2 مكبّر صوت,1F4E3 بوق,1F4AC فقاعة كلام,1F4AD فقاعة تفكير,1F4AF مئة,1F3AF هدف,1F389 احتفال,1F3C6 كأس,1F947 ميدالية,1F4A5 صدمة,1F4A2 غضب',
+'أيدي وإيماءات':'1F44D إعجاب,1F44E عدم إعجاب,1F44F تصفيق,1F64F دعاء,1F44C موافق,1F449 يمين,1F448 يسار,1F446 أعلى,1F447 أسفل,1F44B تلويح,1F44A قبضة,1F91D مصافحة,1F4AA عضلة,1F450 يدان مفتوحتان,1F64C رفع اليدين,1F918 قرون,1F919 اتصل بي,1F91E أصابع متقاطعة',
+'ألوان وأشكال':'1F534 دائرة حمراء,1F7E0 دائرة برتقالية,1F7E1 دائرة صفراء,1F7E2 دائرة خضراء,1F535 دائرة زرقاء,1F7E3 دائرة بنفسجية,1F7E4 دائرة بنية,26AB دائرة سوداء,26AA دائرة بيضاء,1F7E5 مربع أحمر,1F7E7 مربع برتقالي,1F7E8 مربع أصفر,1F7E9 مربع أخضر,1F7E6 مربع أزرق,1F7EA مربع بنفسجي,1F7EB مربع بني,2B1B مربع أسود,2B1C مربع أبيض,1F53A مثلث أحمر,1F53B مثلث لأسفل,1F53C مثلث لأعلى,1F53D مثلث صغير,1F538 معين برتقالي,1F539 معين أزرق,1F536 معين كبير,1F537 معين أزرق كبير,1F4A0 معين,1F518 زر دائري,2795 زائد,2796 ناقص,2797 قسمة,27B0 حلقة,27BF حلقتان,1F501 تكرار,1F503 دوران,1F504 تحديث,1F51D أعلى,1F519 رجوع,1F51A نهاية,1F51B تشغيل,1F51C قريباً,1F500 خلط',
+'قلوب ولطيف':'1F9E1 قلب برتقالي,1F49B قلب أصفر,1F49A قلب أخضر,1F499 قلب أزرق,1F49C قلب بنفسجي,1F90E قلب بني,1F5A4 قلب أسود,1F90D قلب أبيض,1F498 قلب بسهم,1F496 قلب لامع,1F497 قلب نابض,1F493 قلب يخفق,1F495 قلبان,1F49E قلبان يدوران,1F49D قلب بشريط,1F49F زخرفة قلب,1F48B قبلة,1F380 فيونكة,1F381 هدية,1F388 بالون,1F38A قصاصات,1F984 يونيكورن,1F4AB نجوم دائرية,2728 لمعان,1F9F8 دبدوب,1F370 كيك,1F382 كعكة عيد,1F36D مصاصة,1F36C حلوى,1F9C1 كب كيك',
+'وجوه':'1F600 مبتسم,1F603 فرح,1F604 ضاحك,1F601 مبتهج,1F606 ضحك,1F605 ضحك بعرق,1F602 دموع فرح,1F923 يتدحرج ضاحكاً,1F60A ابتسامة خجولة,1F607 ملاك,1F642 ابتسامة خفيفة,1F643 مقلوب,1F609 غمزة,1F60D عيون قلوب,1F970 حب,1F618 قبلة,1F60B لذيذ,1F61B لسان,1F61C لسان وغمزة,1F92A مجنون,1F917 عناق,1F914 تفكير,1F928 شك,1F610 محايد,1F611 بلا تعبير,1F644 تدوير عيون,1F60F ابتسامة ماكرة,1F62C تكشيرة,1F634 نائم,1F60C ارتياح,1F924 سيلان لعاب,1F60E نظارة شمس,1F913 مذاكرة,1F615 حيرة,1F61F قلق,1F641 حزين,1F62E دهشة,1F632 صدمة,1F633 خجل,1F97A توسّل,1F622 دمعة,1F62D بكاء,1F631 صراخ,1F629 إنهاك,1F971 تثاؤب,1F624 عزم,1F621 غضب,1F620 غاضب,1F92C شتائم,1F608 شيطان,1F480 جمجمة,1F921 مهرج,1F47B شبح,1F47D فضائي,1F916 روبوت',
+'مدرسة ومكتب':'1F4DA كتب,1F4D6 كتاب مفتوح,1F4D5 كتاب مغلق,1F4D7 كتاب أخضر,1F4D8 كتاب أزرق,1F4D9 كتاب برتقالي,1F4D3 دفتر,1F4D2 سجل,1F4C4 صفحة,1F4C3 ورقة ملفوفة,1F4D1 فواصل,1F4CE مشبك,1F4D0 مثلث مسطرة,1F4CF مسطرة,1F4BB حاسوب,1F4F1 جوال,1F4F7 كاميرا,1F50B بطارية,1F4BE قرص,1F4C1 مجلد,1F4C2 مجلد مفتوح,1F393 قبعة تخرج,1F3EB مدرسة,1F4E7 بريد,1F4E6 طرد,1F4B0 مال,1F4B5 دولار,1F4B3 بطاقة,1F9FE إيصال'
+};
+const CAT={};Object.keys(CATP).forEach(k=>CAT[k]=CATP[k].split(',').map(s=>{const i=s.indexOf(' ');return[s.slice(0,i),s.slice(i+1)]}));
+const hexE=h=>String.fromCodePoint(...h.split('-').map(x=>parseInt(x,16)));
+// يخفي الإيموجي الأحدث الذي لا يدعمه خط الجهاز (كي لا يظهر مربع فارغ)
+const emojiOK=(()=>{let g=null,miss=null;try{const c=document.createElement('canvas');c.width=c.height=28;g=c.getContext('2d',{willReadFrequently:true})}catch(_){}
+ const sig=s=>{g.clearRect(0,0,28,28);g.font='20px '+emojiFont;g.textBaseline='middle';g.fillText(s,2,14);const d=g.getImageData(0,0,28,28).data;let h=7;for(let i=0;i<d.length;i++)h=(h*31+d[i])|0;return h};
+ try{if(g)miss=[sig('\u{10FFFE}'),sig('\u{FFFF}')]}catch(_){g=null}
+ return s=>{if(!g||!miss)return true;try{const v=sig(s);return v!==miss[0]&&v!==miss[1]}catch(_){return true}}})();
+const STK={};Object.keys(CAT).forEach(k=>{const a=CAT[k].map(([h])=>hexE(h)).filter((e,i,r)=>r.indexOf(e)===i&&emojiOK(e));if(a.length)STK[k]=a});Object.assign(STK,STK0);
+// ===== مجموعاتي: مجموعات يصنعها المستخدم ويضيف إليها ما يشاء (إيموجي أو وسوم أو صور منزّلة) =====
+let grp=[],selMode=false,pick2=new Map(),gCat='',dlG='',mineG='',omCat='',lm=null;
+const loadGrp=()=>io('readonly',o=>o.get('stkGrp')).then(v=>{grp=v||[];stkUI()}).catch(()=>{});
+const saveGrp=()=>io('readwrite',o=>o.put(grp,'stkGrp')).catch(()=>tell2('تعذّر حفظ المجموعات'));
+const rk=o=>o.i?'i:'+o.i:o.e?'e:'+o.e:'l:'+o.l;
+const refOf=o=>o.i?{i:o.i,ar:o.ar}:o.e?{e:o.e}:{l:o.l,c:o.c};
+const gName=c=>c.startsWith('g:')?((grp.find(g=>g.id===c.slice(2))||{}).n||''):c;
+function listFor(c){if(c.startsWith('g:')){const g=grp.find(x=>x.id===c.slice(2));return g?g.it:[]}
+ if(c==='مكتبتي')return lib.map(it=>({i:it.id,ar:it.ar}));
+ return(STK[c]||[]).map(v=>typeof v==='string'?{e:v}:{l:v[0],c:v[1]})}
+async function newGroup(){const n=(prompt('اسم المجموعة (مثال: كتاكيت)')||'').trim().slice(0,30);if(!n)return null;const g={id:uid(),n,it:[]};grp.push(g);await saveGrp();stkUI();return g}
+async function addToGroup(id,refs){const g=grp.find(x=>x.id===id);if(!g)return 0;let n=0;refs.forEach(r=>{if(!g.it.some(y=>rk(y)===rk(r))){g.it.push(refOf(r));n++}});await saveGrp();stkUI();return n}
+// زر ملصق واحد (يُستعمل في الشريط وفي المعرض)
+function stkBtn(o,big,gal){const x=el('button','si'+(o.e||o.i?'':' lb')+(big?' big':''));
+ if(o.i){const im=el('img');im.alt='';image('stk:'+o.i).then(u=>im.src=u).catch(()=>{});x.append(im)}else x.textContent=o.e||o.l;
+ if(o.c)x.style.background=o.c;x.setAttribute('aria-label',o.e||o.l||'ملصق');
+ if(gal&&selMode){x.classList.toggle('sel',pick2.has(rk(o)));x.setAttribute('aria-pressed',pick2.has(rk(o)))}
+ else x.setAttribute('aria-pressed',!!stk&&rk(stk)===rk(o));
+ x.onclick=()=>{if(gal&&selMode){const k=rk(o);if(pick2.has(k))pick2.delete(k);else pick2.set(k,refOf(o));x.classList.toggle('sel',pick2.has(k));x.setAttribute('aria-pressed',pick2.has(k));gal.bar();return}
+  stk=o.i?{i:o.i,ar:o.ar}:o;if(gal){closeSheet();if(tool!=='stk'){tool='stk';tools()}$('hint').textContent='اضغط على الصفحة لوضع الملصق'}else $('hint').textContent='';stkUI()};
+ return x}
 function stkUI(){const C=$('cats'),I=$('items');C.textContent=I.textContent='';
- Object.keys(STK).concat('مكتبتي').forEach(n=>{const x=el('button');x.textContent=n;x.setAttribute('aria-pressed',n===cat);x.onclick=()=>{cat=n;stkUI()};C.append(x)});
- {const m=el('button');m.textContent='＋ مكتبات';m.style.color='#8ab6ff';m.onclick=()=>openLib(lib.length?'mine':'sets');C.append(m)}
- if(cat==='مكتبتي'){if(!lib.length){const t=el('span');t.style.cssText='color:#9aa3b2;font-size:14px;padding:8px';t.textContent='مكتبتك فارغة. اضغط «＋ مكتبات» لتنزيل ملصقات';I.append(t)}
-  lib.forEach(it=>{const x=el('button','si'),im=el('img');im.alt=it.t;im.style.cssText='width:44px;height:44px;object-fit:contain';image('stk:'+it.id).then(u=>im.src=u);x.append(im);x.setAttribute('aria-label',it.t);x.setAttribute('aria-pressed',!!stk&&stk.i===it.id);x.onclick=()=>{stk={i:it.id,ar:it.ar};stkUI();$('hint').textContent=''};I.append(x)});return}
- (STK[cat]||[]).forEach(v=>{const o=typeof v==='string'?{e:v}:{l:v[0],c:v[1]},x=el('button','si'+(o.e?'':' lb'));x.textContent=o.e||o.l;if(o.c)x.style.background=o.c;x.setAttribute('aria-label',o.e||o.l);x.setAttribute('aria-pressed',!!stk&&stk.e===o.e&&stk.l===o.l);x.onclick=()=>{stk=o;stkUI();$('hint').textContent=''};I.append(x)})}
+ const mk=(label,key,cls)=>{const x=el('button',cls);x.textContent=label;x.setAttribute('aria-pressed',key===cat);x.onclick=()=>{cat=key;stkUI()};C.append(x)};
+ {const b=el('button','gal');b.textContent='⛶ معرض';b.onclick=()=>openGal(cat);C.append(b)}
+ grp.forEach(g=>mk('⭐ '+g.n,'g:'+g.id,'gc'));
+ Object.keys(STK).forEach(n=>mk(n,n));mk('مكتبتي','مكتبتي');
+ {const m=el('button','lk');m.textContent='＋ مكتبات';m.onclick=()=>openLib(lib.length?'mine':'sets');C.append(m)}
+ if(cat.startsWith('g:')&&!grp.some(g=>'g:'+g.id===cat))cat='مكتبتي';
+ const a=listFor(cat);
+ if(!a.length){const t=el('span','lnote');t.style.padding='8px';t.textContent=cat==='مكتبتي'?'مكتبتك فارغة. اضغط «＋ مكتبات» لتنزيل ملصقات':cat.startsWith('g:')?'المجموعة فارغة. افتح «⛶ معرض» ثم «☑ تحديد» وأضف ملصقات':'';I.append(t)}
+ a.forEach(o=>I.append(stkBtn(o,false,null)))}
+// المعرض: شبكة كبيرة لتصفح كل الملصقات والمجموعات، مع تحديد متعدد وإضافة إلى مجموعة
+function openGal(c){gCat=c||cat;if(gCat.startsWith('g:')&&!grp.some(g=>'g:'+g.id===gCat))gCat='مكتبتي';selMode=false;pick2.clear();let showP=false,msg='';
+ const top=el('div','ltabs gtop'),bar=el('div','gbar'),panel=el('div','gpanel'),note=el('p','lnote'),grid=el('div','lg lg2');
+ openSheet([head('معرض الملصقات'),top,bar,panel,note,grid]);
+ const api={bar:()=>{rBar();rNote()}};
+ function rTop(){top.textContent='';const add=(l,k,cls)=>{const x=el('button',cls);x.textContent=l;x.setAttribute('aria-pressed',k===gCat);x.onclick=()=>{gCat=k;showP=false;msg='';all()};top.append(x)};
+  grp.forEach(g=>add('⭐ '+g.n,'g:'+g.id,'gc'));Object.keys(STK).forEach(n=>add(n,n));add('مكتبتي ('+lib.length+')','مكتبتي');
+  const nb=el('button','gc');nb.textContent='＋ مجموعة جديدة';nb.onclick=async()=>{const g=await newGroup();if(g){gCat='g:'+g.id;msg='تم إنشاء «'+g.n+'». حدّد ملصقات وأضفها إليها.';all()}};top.append(nb)}
+ function rBar(){bar.textContent='';const b=(t,f,cls)=>{const x=el('button',cls||'');x.textContent=t;x.onclick=f;bar.append(x);return x};
+  const isG=gCat.startsWith('g:');
+  if(!selMode)b('☑ تحديد ملصقات',()=>{selMode=true;showP=false;msg='';all()},'main');
+  else{b('إلغاء التحديد',()=>{selMode=false;pick2.clear();showP=false;all()});
+   if(pick2.size){b('إضافة المحدد ('+pick2.size+') إلى مجموعة…',()=>{showP=!showP;rPanel()},'main');
+    if(isG)b('إزالة المحدد من المجموعة',async()=>{const g=grp.find(x=>'g:'+x.id===gCat);g.it=g.it.filter(y=>!pick2.has(rk(y)));await saveGrp();msg='تمت الإزالة من «'+g.n+'»';pick2.clear();showP=false;stkUI();all()})}}
+  if(isG){b('✎ تسمية',async()=>{const g=grp.find(x=>'g:'+x.id===gCat),n=(prompt('اسم المجموعة',g.n)||'').trim().slice(0,30);if(n){g.n=n;await saveGrp();stkUI();all()}});
+   b('🗑 حذف المجموعة',async()=>{const g=grp.find(x=>'g:'+x.id===gCat);if(!confirm('حذف المجموعة «'+g.n+'»؟ (الملصقات نفسها تبقى في مكتبتي)'))return;grp=grp.filter(x=>x!==g);await saveGrp();gCat='مكتبتي';if(cat==='g:'+g.id)cat='مكتبتي';stkUI();all()})}
+  b('＋ مكتبات وتنزيل',()=>openLib(lib.length?'mine':'sets'))}
+ function rPanel(){panel.textContent='';if(!showP||!pick2.size)return;const t=el('p','lnote');t.textContent='اختر المجموعة التي تضيف إليها '+pick2.size+' ملصق:';const w=el('div','lchips');
+  const done=async(g,n)=>{msg='أُضيف '+n+' ملصق إلى «'+g.n+'»';pick2.clear();selMode=false;showP=false;all()};
+  grp.forEach(g=>{const x=el('button','gc');x.textContent='⭐ '+g.n+' ('+g.it.length+')';x.onclick=async()=>done(g,await addToGroup(g.id,[...pick2.values()]));w.append(x)});
+  const nb=el('button','main');nb.textContent='＋ مجموعة جديدة';nb.onclick=async()=>{const g=await newGroup();if(g)done(g,await addToGroup(g.id,[...pick2.values()]))};w.append(nb);panel.append(t,w)}
+ function rNote(){note.textContent=msg||(selMode?'اضغط الملصقات لتحديدها (يمكنك التنقل بين الأقسام والتحديد منها كلها). المحدد: '+pick2.size:'اضغط ملصقاً لاستخدامه، أو «☑ تحديد ملصقات» لتجميع ما تريد في مجموعة.')}
+ function rGrid(){grid.textContent='';const a=listFor(gCat);if(!a.length){const t=el('p','lnote');t.textContent=gCat==='مكتبتي'?'مكتبتك فارغة. اضغط «＋ مكتبات وتنزيل».':'لا ملصقات هنا بعد. اضغط «☑ تحديد ملصقات» ثم تنقّل بين الأقسام وحدّد ما تريد.';grid.append(t)}a.forEach(o=>grid.append(stkBtn(o,true,api)))}
+ function all(){rTop();rBar();rPanel();rNote();rGrid()}all()}
+
+// ===== مكتبات الملصقات: تنزيل ملصقات طبية وبيطرية إلى مكتبتي لاستخدامها بدون إنترنت =====
 // ===== مكتبات الملصقات: تنزيل ملصقات طبية وبيطرية إلى مكتبتي لاستخدامها بدون إنترنت =====
 let lib=[];
 const loadLib=()=>io('readonly',o=>o.get('stkLib')).then(v=>{lib=v||[];stkUI()}).catch(()=>{});
@@ -782,11 +877,8 @@ const SI=new Map();
 function getSI(id){let r=SI.get(id);if(r)return r.img;r={img:null};SI.set(id,r);
  image('stk:'+id).then(u=>{const m=new Image();m.onload=()=>{r.img=m;live.forEach(e=>{if(e.isConnected&&b)paint(e)})};m.src=u}).catch(()=>SI.delete(id));return null}
 const CDN_OM='https://cdn.jsdelivr.net/gh/hfg-gmuend/openmoji@15.0.0/color/svg/';
-const OM={
-'طبي':[['1F489','حقنة'],['1F48A','دواء'],['1FA7A','سماعة'],['1FA79','لاصق'],['1FA78','دم'],['1F9B7','سن'],['1F9B4','عظم'],['1F9EC','DNA'],['1F52C','مجهر'],['1F9EB','طبق مزرعة'],['1F9EA','أنبوب'],['1F9A0','ميكروب'],['1F9E0','دماغ'],['1FAC0','قلب'],['1FAC1','رئتان'],['1F3E5','مستشفى'],['1F691','إسعاف']],
-'حيوانات بيطرية':[['1F415','كلب'],['1F408','قط'],['1F404','بقرة'],['1F402','ثور'],['1F40E','حصان'],['1F416','خنزير'],['1F411','خروف'],['1F410','ماعز'],['1F413','ديك'],['1F414','دجاجة'],['1F423','كتكوت'],['1F407','أرنب'],['1F986','بطة'],['1F983','ديك رومي'],['1F42A','جمل'],['1F418','فيل'],['1F99C','ببغاء'],['1F41F','سمكة'],['1F422','سلحفاة'],['1F40D','أفعى'],['1F43E','آثار أقدام']],
-'لطيفة':[['1F436','كلب'],['1F431','قط'],['1F42E','بقرة'],['1F437','خنزير'],['1F434','حصان'],['1F430','أرنب'],['1F42D','فأر'],['1F425','كتكوت'],['1F496','قلب'],['1F49C','قلب بنفسجي'],['1F380','فيونكة'],['2728','نجوم'],['1F31F','نجمة'],['1F338','زهرة']]};
-const CHIPS=[['طب بيطري','veterinary'],['كلب وقط','dog cat veterinary'],['أبقار وأغنام','cattle sheep'],['دواجن','poultry chicken'],['خيل','horse anatomy'],['تشريح','anatomy'],['أدوات جراحية','surgical instruments'],['مختبر','laboratory microscope'],['أدوية','syringe medicine'],['طبي لطيف','cute medical'],['بيطري لطيف','cute veterinary cartoon']];
+const omItem=(hex,t)=>({src:'openmoji:'+hex,th:CDN_OM+hex+'.svg',dl:CDN_OM+hex+'.svg',t,lbl:t,cr:'OpenMoji',lic:'CC BY-SA 4.0'});
+const CHIPS=[['طب بيطري','veterinary'],['كلب وقط','dog cat veterinary'],['أبقار','cow cattle'],['أغنام وماعز','sheep goat'],['دواجن','poultry chicken'],['خيل','horse anatomy'],['خنازير','pig'],['أرانب','rabbit'],['طيور','bird'],['أسماك','fish aquarium'],['تشريح','anatomy'],['هيكل عظمي','skeleton bones'],['أسنان','dental teeth'],['قلب','heart anatomy'],['كلية وكبد','kidney liver'],['أدوات جراحية','surgical instruments'],['سماعة طبية','stethoscope'],['حقنة وتطعيم','syringe vaccine'],['أدوية وكبسولات','pills capsule'],['مختبر','laboratory microscope'],['فيروس وبكتيريا','virus bacteria'],['طفيليات','parasite tick flea'],['أشعة','x-ray'],['مستشفى','hospital'],['طبيب وممرض','doctor nurse'],['طبي لطيف','cute medical'],['بيطري لطيف','cute veterinary cartoon']];
 const MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml'};
 async function getBlob(url){const n=NP();
  if(n&&n.CapacitorHttp){const r=await n.CapacitorHttp.get({url,responseType:'blob'});if(r.status!==200)throw new Error('HTTP '+r.status);if(String(r.data).length>12e6)throw new Error('الصورة كبيرة جداً');
@@ -804,35 +896,60 @@ async function toPng(blob){const S=512;let svg=/svg/.test(blob.type);
 async function addToLib(m){const old=lib.find(x=>x.src===m.src);if(old)return old;
  const{blob,ar}=await toPng(await getBlob(m.dl)),id=uid();mem['stk:'+id]=blob;await io('readwrite',o=>o.put(blob,'stk:'+id));
  const it={id,t:(m.t||'').slice(0,80),cr:(m.cr||'').slice(0,120),lic:m.lic||'',src:m.src,ar:Math.round(ar*1000)/1000,time:Date.now()};lib.unshift(it);await saveLib();stkUI();return it}
-async function searchWiki(q){const j=await getJson('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=24&gsrsearch='+encodeURIComponent(q+' filetype:drawing')+'&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=512');
+async function searchWiki(q,pg=0){const j=await getJson('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=24&gsroffset='+pg*24+'&gsrsearch='+encodeURIComponent(q+' filetype:drawing')+'&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=512');
  return Object.values((j.query&&j.query.pages)||{}).filter(p=>p.imageinfo&&p.imageinfo[0]).sort((a,c)=>a.index-c.index).map(p=>{const i=p.imageinfo[0],e=i.extmetadata||{};
   return{src:i.descriptionurl||i.url,th:i.thumburl||i.url,dl:i.thumburl||i.url,t:p.title.replace(/^File:/,'').replace(/\.\w+$/,''),cr:((e.Artist||{}).value||'').replace(/<[^>]*>/g,'').trim(),lic:(e.LicenseShortName||{}).value||''}})}
-async function searchOV(q){const j=await getJson('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&category=illustration&license=cc0,pdm,by,by-sa&page_size=24');
+async function searchOV(q,pg=0){const j=await getJson('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&category=illustration&license=cc0,pdm,by,by-sa&page_size=24&page='+(pg+1));
  return(j.results||[]).map(r=>{const ok=/^(png|svg)$/i.test(r.filetype||'');return{src:r.foreign_landing_url||r.url,th:r.thumbnail||r.url,dl:ok?r.url:(r.thumbnail||r.url),t:r.title||q,cr:r.creator||'',lic:(r.license||'').toUpperCase()+(r.license_version?' '+r.license_version:'')}})}
-function libCard(m,after){const inLib=()=>lib.some(x=>x.src===m.src),c=el('button','lc'),im=el('img');im.loading='lazy';im.alt=m.t||'';im.src=m.th;im.onerror=()=>{c.style.opacity='.35'};c.append(im);
+const lsay=t=>{tell2(t);if(lm)lm.textContent=t};
+// يضيف الملصق إلى مكتبتي، وإلى المجموعة المختارة للتنزيل إن وُجدت
+function libCard(m){const inLib=()=>lib.some(x=>x.src===m.src),c=el('button','lc'),im=el('img');im.loading='lazy';im.alt=m.t||'';im.src=m.th;im.onerror=()=>{c.style.opacity='.35'};c.append(im);
  const ck=el('i','ck');c.append(ck);const mark=()=>{ck.textContent=inLib()?'✓':'+';c.classList.toggle('in',inLib())};mark();
  if(m.lbl||m.lic){const l=el('span','lic');l.textContent=m.lbl||m.lic;c.append(l)}
- c.onclick=async()=>{if(inLib()){tell2('هذا الملصق في مكتبتك');return}ck.textContent='…';try{await addToLib(m);mark();tell2('تمت الإضافة إلى مكتبتي')}catch(e){mark();tell2('تعذّر التنزيل ('+((e&&e.message)||'خطأ')+'). جرّب ملصقاً آخر')}};return c}
-function openLib(tab='sets'){const body=el('div','lbody'),tabs=el('div','ltabs');
+ c.onclick=async()=>{let it=lib.find(x=>x.src===m.src);
+  if(it){if(dlG){const n=await addToGroup(dlG,[{i:it.id,ar:it.ar}]);lsay(n?'أُضيف إلى المجموعة «'+gName('g:'+dlG)+'»':'موجود في المجموعة')}else lsay('هذا الملصق في مكتبتك');return}
+  ck.textContent='…';try{it=await addToLib(m);if(dlG)await addToGroup(dlG,[{i:it.id,ar:it.ar}]);mark();lsay(dlG?'تمت الإضافة إلى «'+gName('g:'+dlG)+'»':'تمت الإضافة إلى مكتبتي')}catch(e){mark();lsay('تعذّر التنزيل ('+((e&&e.message)||'خطأ')+'). جرّب ملصقاً آخر')}};return c}
+// اختيار المجموعة التي تذهب إليها التنزيلات
+function grpPick(tab){const w=el('div','gpick'),s=el('label');s.textContent='أضف ما أنزّله إلى: ';const sel=el('select');sel.setAttribute('aria-label','مجموعة التنزيل');
+ [['','مكتبتي فقط']].concat(grp.map(g=>[g.id,'⭐ '+g.n]),[['__new','＋ مجموعة جديدة…']]).forEach(([v,n])=>{const o=el('option');o.value=v;o.textContent=n;sel.append(o)});
+ if(!grp.some(g=>g.id===dlG))dlG='';sel.value=dlG;
+ sel.onchange=async()=>{if(sel.value==='__new'){const g=await newGroup();dlG=g?g.id:'';openLib(tab)}else dlG=sel.value};s.append(sel);w.append(s);return w}
+async function dlAll(name,btn){const items=CAT[name].map(([h,t])=>omItem(h,t));let g=grp.find(x=>x.id===dlG);
+ if(!g){g=grp.find(x=>x.n===name);if(!g){g={id:uid(),n:name,it:[]};grp.push(g);await saveGrp()}dlG=g.id}
+ const q=items.slice();let done=0,fail=0;btn.disabled=true;
+ const worker=async()=>{while(q.length){const m=q.shift();try{const it=await addToLib(m);await addToGroup(g.id,[{i:it.id,ar:it.ar}])}catch(_){fail++}done++;btn.textContent='جارٍ التنزيل '+done+'/'+items.length}};
+ await Promise.all([worker(),worker(),worker(),worker()]);
+ tell2('تم تنزيل '+(items.length-fail)+' ملصق إلى «'+g.n+'»'+(fail?' (تعذّر '+fail+')':''));openLib('sets')}
+function openLib(tab='sets'){const body=el('div','lbody'),tabs=el('div','ltabs');lm=el('p','lmsg');
  [['sets','مجموعات جاهزة'],['find','بحث في الإنترنت'],['mine','مكتبتي ('+lib.length+')']].forEach(([k,n])=>{const x=el('button');x.textContent=n;x.setAttribute('aria-pressed',k===tab);x.onclick=()=>openLib(k);tabs.append(x)});
- openSheet([head('مكتبات الملصقات'),tabs,body]);
- if(tab==='sets'){const n=el('p','lnote');n.textContent='ملصقات OpenMoji (رخصة CC BY-SA 4.0). اضغط الملصق لتنزيله إلى مكتبتك.';body.append(n);
-  Object.keys(OM).forEach(name=>{const h=el('h4');h.textContent=name;const g=el('div','lg');OM[name].forEach(([hex,t])=>g.append(libCard({src:'openmoji:'+hex,th:CDN_OM+hex+'.svg',dl:CDN_OM+hex+'.svg',t,lbl:t,cr:'OpenMoji',lic:'CC BY-SA 4.0'})));body.append(h,g)})}
+ const gb=el('button','gc');gb.textContent='⛶ المعرض والمجموعات';gb.onclick=()=>openGal(cat);tabs.append(gb);
+ openSheet([head('مكتبات الملصقات'),tabs,lm,body]);
+ if(tab==='sets'){const names=Object.keys(CAT);if(!CAT[omCat])omCat=names[0];
+  const n=el('p','lnote');n.textContent='ملصقات OpenMoji (رخصة CC BY-SA 4.0). اضغط الملصق لتنزيله إلى مكتبتك، أو «تنزيل القسم كاملاً» لإضافته كمجموعة دفعة واحدة.';
+  const chips=el('div','ltabs');names.forEach(k=>{const x=el('button');x.textContent=k;x.setAttribute('aria-pressed',k===omCat);x.onclick=()=>{omCat=k;openLib('sets')};chips.append(x)});
+  const all=el('button','main');all.textContent='⬇ تنزيل قسم «'+omCat+'» كاملاً ('+CAT[omCat].length+')';all.onclick=()=>dlAll(omCat,all);
+  const g=el('div','lg');CAT[omCat].forEach(([hex,t])=>g.append(libCard(omItem(hex,t))));body.append(n,grpPick('sets'),chips,all,g)}
  else if(tab==='find'){const row=el('div','lsr'),inp=el('input');inp.type='search';inp.placeholder='ابحث: كلب، أبقار، تشريح، syringe...';inp.setAttribute('aria-label','بحث عن ملصقات');
-  const go=el('button','main');go.textContent='بحث';row.append(inp,go);const chips=el('div','lchips'),out=el('div','lres');
+  const go=el('button','main');go.textContent='بحث';row.append(inp,go);const chips=el('div','lchips'),out=el('div','lres');let curQ='',pg=0,gridEl=null,moreBtn=null;
   CHIPS.forEach(([n,q])=>{const x=el('button');x.textContent=n;x.onclick=()=>{inp.value=n;run(q)};chips.append(x)});
   const nt=el('p','lnote');nt.textContent='النتائج من Wikimedia Commons وOpenverse بتراخيص مفتوحة. يظهر الترخيص على كل ملصق، وتُحفظ بيانات صاحب العمل مع الملصق.';
-  async function run(q0){let q=(q0||inp.value).trim();if(!q)return;out.textContent='جارٍ البحث…';
-   try{if(isAr(q)){try{q=await translate(q,'en')}catch(_){}}}catch(_){}
-   const[a,c]=await Promise.allSettled([searchWiki(q),searchOV(q)]),all=[],A=a.value||[],C=c.value||[];for(let k=0;k<Math.max(A.length,C.length);k++){if(A[k])all.push(A[k]);if(C[k])all.push(C[k])}
-   out.textContent='';if(!all.length){out.textContent=(a.status==='rejected'&&c.status==='rejected')?'تعذّر الاتصال بمواقع الملصقات. تأكد من الإنترنت (وتعمل أفضل داخل تطبيق الأندرويد).':'لا نتائج لـ «'+q+'». جرّب كلمة أخرى.';return}
-   const g=el('div','lg');all.forEach(m=>g.append(libCard(m)));out.append(g)}
-  go.onclick=()=>run();inp.onkeydown=e=>{if(e.key==='Enter')run()};body.append(row,chips,nt,out)}
+  async function run(q0,more){let q=more?curQ:(q0||inp.value).trim();if(!q)return;if(!more){out.textContent='جارٍ البحث…';pg=0;gridEl=null}else if(moreBtn){moreBtn.disabled=true;moreBtn.textContent='جارٍ التحميل…'}
+   if(!more){try{if(isAr(q)){try{q=await translate(q,'en')}catch(_){}}}catch(_){}curQ=q}
+   const[a,c]=await Promise.allSettled([searchWiki(q,pg),searchOV(q,pg)]),res=[],A=a.value||[],C=c.value||[];for(let k=0;k<Math.max(A.length,C.length);k++){if(A[k])res.push(A[k]);if(C[k])res.push(C[k])}
+   if(!more)out.textContent='';
+   if(!res.length){if(moreBtn){moreBtn.remove();moreBtn=null}if(!more)out.textContent=(a.status==='rejected'&&c.status==='rejected')?'تعذّر الاتصال بمواقع الملصقات. تأكد من الإنترنت (وتعمل أفضل داخل تطبيق الأندرويد).':'لا نتائج لـ «'+q+'». جرّب كلمة أخرى.';else lsay('لا مزيد من النتائج');return}
+   if(!gridEl){gridEl=el('div','lg');out.append(gridEl)}res.forEach(m=>gridEl.append(libCard(m)));pg++;
+   if(moreBtn)moreBtn.remove();moreBtn=el('button','main');moreBtn.textContent='عرض المزيد';moreBtn.onclick=()=>run(null,true);out.append(moreBtn)}
+  go.onclick=()=>run();inp.onkeydown=e=>{if(e.key==='Enter')run()};body.append(row,grpPick('find'),chips,nt,out)}
  else{if(!lib.length){const n=el('p','lnote');n.textContent='مكتبتك فارغة. نزّل ملصقات من «مجموعات جاهزة» أو «بحث في الإنترنت».';body.append(n);return}
-  const n=el('p','lnote');n.textContent='ملصقاتك محفوظة في الجهاز وتعمل بدون إنترنت. اضغط الملصق لاستخدامه.';const g=el('div','lg'),info=el('p','lnote');body.append(n,g,info);
-  lib.forEach(it=>{const c=el('div','lc own'),im=el('img');image('stk:'+it.id).then(u=>im.src=u);im.alt=it.t;
+  const n=el('p','lnote');n.textContent='ملصقاتك محفوظة في الجهاز وتعمل بدون إنترنت. اضغط الملصق لاستخدامه. لتجميعها: «⛶ المعرض والمجموعات» ← «☑ تحديد ملصقات».';
+  const fl=el('div','ltabs');[['','الكل']].concat(grp.map(g=>[g.id,'⭐ '+g.n])).forEach(([k,nm])=>{const x=el('button');x.textContent=nm;x.setAttribute('aria-pressed',k===mineG);x.onclick=()=>{mineG=k;openLib('mine')};fl.append(x)});
+  if(!grp.some(g=>g.id===mineG))mineG='';const gg=grp.find(g=>g.id===mineG),shown=gg?lib.filter(it=>gg.it.some(r=>r.i===it.id)):lib;
+  const g=el('div','lg'),info=el('p','lnote');body.append(n,fl,g,info);
+  if(!shown.length)info.textContent='لا ملصقات في هذه المجموعة بعد.';
+  shown.forEach(it=>{const c=el('div','lc own'),im=el('img');image('stk:'+it.id).then(u=>im.src=u);im.alt=it.t;
    const use=el('button','lu');use.setAttribute('aria-label','استخدام '+it.t);use.append(im);use.onclick=()=>{stk={i:it.id,ar:it.ar};cat='مكتبتي';stkUI();closeSheet();$('hint').textContent='اضغط على الصفحة لوضع الملصق'};
-   const del=el('button','ld');del.textContent='✕';del.setAttribute('aria-label','حذف من مكتبتي');del.onclick=async()=>{if(!confirm('حذف «'+it.t+'» من مكتبتي؟ (الملصقات الموضوعة في الدفاتر تبقى كما هي)'))return;lib=lib.filter(x=>x.id!==it.id);if(stk&&stk.i===it.id)stk=null;await saveLib();stkUI();openLib('mine')};
+   const del=el('button','ld');del.textContent='✕';del.setAttribute('aria-label','حذف من مكتبتي');del.onclick=async()=>{if(!confirm('حذف «'+it.t+'» من مكتبتي؟ (الملصقات الموضوعة في الدفاتر تبقى كما هي)'))return;lib=lib.filter(x=>x.id!==it.id);grp.forEach(g=>{g.it=g.it.filter(r=>r.i!==it.id)});if(stk&&stk.i===it.id)stk=null;await saveLib();await saveGrp();stkUI();openLib('mine')};
    const inf=el('button','li2');inf.textContent='ⓘ';inf.setAttribute('aria-label','المصدر والترخيص');inf.onclick=()=>{info.textContent=(it.t||'')+(it.cr?' — '+it.cr:'')+(it.lic?' — '+it.lic:'')};c.append(use,del,inf);g.append(c)})}}
 
 function pick(v){if(te&&tool==='txt'){te.k.c=v;layoutText();refreshBar()}if(tool==='sel'){hiColor=v;return tools()}if(tool==='er'||tool==='hand'||tool==='stk')tool='pen';color=v;if(tool==='hi')hiColor=v;else penColor=v;tools()}
@@ -854,7 +971,7 @@ $('menu').addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.
 stkUI();
 tools();
 const r=indexedDB.open('daftari',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');
-r.onsuccess=()=>{db=r.result;loadLib();const g=db.transaction('d').objectStore('d').get('books');g.onsuccess=()=>{books=g.result||[];library()}};
+r.onsuccess=()=>{db=r.result;loadLib();loadGrp();const g=db.transaction('d').objectStore('d').get('books');g.onsuccess=()=>{books=g.result||[];library()}};
 r.onerror=()=>{say('الحفظ غير متاح في هذا المتصفح.');library()};
 
 </script>
