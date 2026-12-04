@@ -94,6 +94,14 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 input[type=range]{accent-color:var(--accent);border:0;background:transparent;width:120px;min-height:34px}
 .chipb{min-height:36px;padding:0 12px;border-radius:18px;border:0;background:#262a33;color:#cfd5e1;margin-inline:6px;font-size:14px}.chipb[aria-pressed=true]{background:#1f4f8f;color:#fff}
 #stkbar{flex-direction:column;align-items:stretch;border-radius:24px;padding:8px;gap:6px;max-width:100%}
+.ltabs{display:flex;gap:6px;padding:4px 0 8px;overflow-x:auto}.ltabs button{min-height:38px;border-radius:19px;border:0;background:var(--card);padding:0 14px;flex:none}.ltabs button[aria-pressed=true]{background:#1d335c;color:#8ab6ff}
+.lbody h4{margin:14px 0 6px;font-size:15px}.lnote{color:var(--mute);font-size:13px;margin:6px 0;line-height:1.7}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.lc{position:relative;aspect-ratio:1;border-radius:14px;border:2px solid transparent;background:#f1f2f5;padding:6px;display:grid;place-items:center;min-height:0}.lc.in{border-color:#4ade80}
+.lc img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}.lc .ck{position:absolute;top:4px;inset-inline-start:4px;min-width:22px;height:22px;border-radius:11px;background:#1d335c;color:#fff;font:700 13px/22px sans-serif;text-align:center;font-style:normal}.lc.in .ck{background:#16a34a}
+.lc .lic{position:absolute;bottom:2px;inset-inline:3px;font-size:9px;line-height:1.2;color:#475569;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lc.own{padding:0}.lc .lu{position:absolute;inset:0;border:0;background:transparent;display:grid;place-items:center;padding:6px;border-radius:12px}.lc .ld,.lc .li2{position:absolute;top:3px;width:26px;height:26px;min-height:26px;border-radius:13px;border:0;padding:0;font-size:12px;background:#1d335c;color:#fff;z-index:1}.lc .ld{inset-inline-end:3px;background:#b91c1c}.lc .li2{inset-inline-start:3px}
+.lsr{display:flex;gap:6px;margin-bottom:8px}.lsr input{flex:1;min-height:44px;border-radius:14px;padding:0 12px}.lchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.lchips button{min-height:34px;border-radius:17px;padding:0 12px;font-size:13px}
 #cats,#items{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 #cats button{min-height:36px;border-radius:18px;border:0;background:transparent;color:#9aa3b2;padding:0 12px;flex:none;font-size:14px}
 #cats button[aria-pressed=true]{background:#1d335c;color:#8ab6ff}
@@ -586,7 +594,7 @@ function bind(cv,el){
    if(hit){startStk(el,p,hit);return}
    if(ske){endStk();if(tool!=='stk')return}
    if(!stk){$('hint').textContent='اختر ملصقًا من القائمة أولًا';return}
-   const k={t:'stk',...stk,x,y,w:+$('size').value*40};p.s.push(k);redos.set(p,[]);buttons();startStk(el,p,k);return}
+   const k={t:'stk',...stk,x,y,w:+$('size').value*40*(stk.i?1.3:1)};p.s.push(k);redos.set(p,[]);buttons();startStk(el,p,k);return}
   if(s)return;cv.setPointerCapture(e.pointerId);i=sheets().indexOf(el);const z=+$('size').value;s={id:e.pointerId,el,page:page(),t:tool==='brush'?'pen':tool,...(tool==='brush'?{b:1}:{}),...(tool==='shp'?{sh:shp}:{}),c:color,w:tool==='shp'?z*1.2:tool==='pen'?z:tool==='brush'?z*1.5:tool==='hi'?z*8:z*10,p:[pt(e,cv)],done:0};
   if(tool==='hi'||tool==='shp'){const o=document.createElement('canvas');o.className='live'+(tool==='shp'?' shp':'');o.width=W;o.height=H;el.append(o)}schedule();buttons()};
  cv.onpointermove=e=>{if(mv&&e.pointerId===mv.id){const[x,y]=pt(e,cv);mv.k.x=x+mv.dx;mv.k.y=y+mv.dy;paint(mv.el);return}if(pan&&e.pointerId===pan.id){const dx=pan.x-e.clientX,dy=pan.y-e.clientY,d=Math.max(8,e.timeStamp-pan.t);pan.dx=(pan.dx||0)+dx;pan.dy=(pan.dy||0)+dy;Object.assign(pan,{x:e.clientX,y:e.clientY,t:e.timeStamp,vx:pan.vx*.4+dx/d*.6,vy:pan.vy*.4+dy/d*.6});schedule();return}
@@ -731,11 +739,14 @@ async function importImages(files,label,scan){if(!files.length)return;say('جا�
   const nb={id:uid(),name:label+' '+new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'short'}),pages,f:cur,t:Date.now()};books.unshift(nb);store();say('');open(nb)}
  catch(_){say('تعذّر فتح الصورة.')}}
 [['cam','صورة',0],['scan','مسح',1],['gal','صور',0]].forEach(([id,label,scan])=>$(id).onchange=e=>{const f=[...e.target.files];e.target.value='';importImages(f,label,scan)});
-async function doBackup(){const d=JSON.parse(JSON.stringify(books));for(const n of d)for(const p of n.pages||[])if(p.img){p.data=await asData(await raw(p.img));p.words=await raw('txt:'+p.img)}download(URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'})),'daftari-backup.json')}
+async function doBackup(){const d=JSON.parse(JSON.stringify(books));for(const n of d)for(const p of n.pages||[])if(p.img){p.data=await asData(await raw(p.img));p.words=await raw('txt:'+p.img)}
+ d.push({name:'stk-library',folder:true,__stk:await Promise.all(lib.map(async it=>({...it,data:await asData(await raw('stk:'+it.id))})))});download(URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'})),'daftari-backup.json')}
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const d=JSON.parse(await f.text());if(!Array.isArray(d)||!d.every(n=>typeof n.name==='string'&&(n.folder||(Array.isArray(n.pages)&&n.pages.length&&n.pages.every(p=>Array.isArray(p.s))))))throw 0;
+ try{let d=JSON.parse(await f.text());const packs=Array.isArray(d)?d.filter(n=>n&&n.__stk):[];d=Array.isArray(d)?d.filter(n=>!(n&&n.__stk)):d;if(!Array.isArray(d)||!d.every(n=>typeof n.name==='string'&&(n.folder||(Array.isArray(n.pages)&&n.pages.length&&n.pages.every(p=>Array.isArray(p.s))))))throw 0;
   const ids={};d.forEach(n=>{const o=n.id;n.id=uid();if(n.folder&&o)ids[o]=n.id});d.forEach(n=>{if(n.f)n.f=ids[n.f]||null});
   for(const n of d)for(const p of n.pages||[]){if(p.data){mem[p.img]=p.data;await io('readwrite',o=>o.put(p.data,p.img));delete p.data}if(p.img&&p.words){mem['txt:'+p.img]=p.words;await io('readwrite',o=>o.put(p.words,'txt:'+p.img));delete p.words}}
+  for(const pk of packs)for(const it of pk.__stk){if(!it.data||!it.id)continue;let v=it.data;if(typeof v==='string'){v=await (await fetch(v)).blob()}mem['stk:'+it.id]=v;await io('readwrite',o=>o.put(v,'stk:'+it.id));delete it.data;if(!lib.some(x=>x.id===it.id))lib.push(it)}
+  if(packs.length){await saveLib();stkUI()}
   books=books.concat(d);store();library();say('تمت إضافة الدفاتر من النسخة.')}catch(_){say('هذا الملف ليس نسخة احتياطية صالحة.')}};
 // ===== أدوات الكتابة الجديدة + الملصقات =====
 const STK={
@@ -747,17 +758,83 @@ const STK={
 'وسوم':[['مهم','#dc2626'],['تحذير','#ea580c'],['جرعة','#2563eb'],['أعراض','#7c3aed'],['تشخيص','#0f766e'],['علاج','#16a34a'],['وقاية','#0891b2'],['تطعيم','#65a30d'],['فترة سحب','#b45309'],['سمّية','#be123c'],['مضاد حيوي','#0d9488'],['مسكّن','#9333ea'],['IM','#1d4ed8'],['IV','#1d4ed8'],['SC','#1d4ed8'],['PO','#1d4ed8'],['mg/kg','#475569'],['mL','#475569'],['q12h','#475569'],['q24h','#475569']]};
 let stk=null,mv=null,ske=null,pz=null,ro=false,beforeRo='pen',prevTool='pen',cat='حيوانات';
 const mctx=document.createElement('canvas').getContext('2d'),emojiFont='"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif',badgeFont='"Noto Kufi Arabic","Noto Sans Arabic",sans-serif';
-function stkHalf(k){if(k.e)return[k.w*.55,k.w*.55];const h=k.w*.5;mctx.font='700 '+h*.62+'px '+badgeFont;return[(mctx.measureText(k.l).width+h*.9)/2,h/2]}
+function stkHalf(k){if(k.i){const r=k.ar||1,h=k.w/2;return r>=1?[h,h/r]:[h*r,h]}if(k.e)return[k.w*.55,k.w*.55];const h=k.w*.5;mctx.font='700 '+h*.62+'px '+badgeFont;return[(mctx.measureText(k.l).width+h*.9)/2,h/2]}
 const hitStk=(k,x,y)=>{const[a,c]=stkHalf(k),r=k.r||0,dx=x-k.x,dy=y-k.y,u=dx*Math.cos(r)+dy*Math.sin(r),v=-dx*Math.sin(r)+dy*Math.cos(r);return Math.abs(u)<a+12&&Math.abs(v)<c+12};
 function stkDraw(g,k){g.save();g.textAlign='center';g.textBaseline='middle';g.translate(k.x,k.y);if(k.r)g.rotate(k.r);
- if(k.e){g.font=k.w+'px '+emojiFont;g.fillText(k.e,0,0)}
+ if(k.i){const m=getSI(k.i);if(m){const[a,c]=stkHalf(k);g.drawImage(m,-a,-c,2*a,2*c)}}
+ else if(k.e){g.font=k.w+'px '+emojiFont;g.fillText(k.e,0,0)}
  else{const[a,r]=stkHalf(k),x=-a,y=-r,f=r*1.24;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+2*a,y,x+2*a,y+2*r,r);g.arcTo(x+2*a,y+2*r,x,y+2*r,r);g.arcTo(x,y+2*r,x,y,r);g.arcTo(x,y,x+2*a,y,r);g.closePath();g.fillStyle=k.c;g.fill();g.fillStyle='#fff';g.font='700 '+f+'px '+badgeFont;g.fillText(k.l,0,f*.04)}
  g.restore()}
 async function flat(p){const g=await sheet(p),l=document.createElement('canvas');l.width=W;l.height=H;const q=l.getContext('2d');p.s.forEach(k=>draw(q,k));g.getContext('2d').drawImage(l,0,0);return g}
 async function dropAt(p,x,y){try{const g=await flat(p),d=g.getContext('2d').getImageData(Math.max(0,Math.min(W-1,x)),Math.max(0,Math.min(H-1,y)),1,1).data,v='#'+[d[0],d[1],d[2]].map(n=>n.toString(16).padStart(2,'0')).join('');tool=prevTool;pick(v);$('hint').textContent='تم اختيار اللون';setTimeout(()=>{if($('hint').textContent==='تم اختيار اللون')$('hint').textContent=''},1500)}catch(_){tool=prevTool;tools()}}
 function stkUI(){const C=$('cats'),I=$('items');C.textContent=I.textContent='';
- Object.keys(STK).forEach(n=>{const x=el('button');x.textContent=n;x.setAttribute('aria-pressed',n===cat);x.onclick=()=>{cat=n;stkUI()};C.append(x)});
- STK[cat].forEach(v=>{const o=typeof v==='string'?{e:v}:{l:v[0],c:v[1]},x=el('button','si'+(o.e?'':' lb'));x.textContent=o.e||o.l;if(o.c)x.style.background=o.c;x.setAttribute('aria-label',o.e||o.l);x.setAttribute('aria-pressed',!!stk&&stk.e===o.e&&stk.l===o.l);x.onclick=()=>{stk=o;stkUI();$('hint').textContent=''};I.append(x)})}
+ Object.keys(STK).concat('مكتبتي').forEach(n=>{const x=el('button');x.textContent=n;x.setAttribute('aria-pressed',n===cat);x.onclick=()=>{cat=n;stkUI()};C.append(x)});
+ {const m=el('button');m.textContent='＋ مكتبات';m.style.color='#8ab6ff';m.onclick=()=>openLib(lib.length?'mine':'sets');C.append(m)}
+ if(cat==='مكتبتي'){if(!lib.length){const t=el('span');t.style.cssText='color:#9aa3b2;font-size:14px;padding:8px';t.textContent='مكتبتك فارغة. اضغط «＋ مكتبات» لتنزيل ملصقات';I.append(t)}
+  lib.forEach(it=>{const x=el('button','si'),im=el('img');im.alt=it.t;im.style.cssText='width:44px;height:44px;object-fit:contain';image('stk:'+it.id).then(u=>im.src=u);x.append(im);x.setAttribute('aria-label',it.t);x.setAttribute('aria-pressed',!!stk&&stk.i===it.id);x.onclick=()=>{stk={i:it.id,ar:it.ar};stkUI();$('hint').textContent=''};I.append(x)});return}
+ (STK[cat]||[]).forEach(v=>{const o=typeof v==='string'?{e:v}:{l:v[0],c:v[1]},x=el('button','si'+(o.e?'':' lb'));x.textContent=o.e||o.l;if(o.c)x.style.background=o.c;x.setAttribute('aria-label',o.e||o.l);x.setAttribute('aria-pressed',!!stk&&stk.e===o.e&&stk.l===o.l);x.onclick=()=>{stk=o;stkUI();$('hint').textContent=''};I.append(x)})}
+// ===== مكتبات الملصقات: تنزيل ملصقات طبية وبيطرية إلى مكتبتي لاستخدامها بدون إنترنت =====
+let lib=[];
+const loadLib=()=>io('readonly',o=>o.get('stkLib')).then(v=>{lib=v||[];stkUI()}).catch(()=>{});
+const saveLib=()=>io('readwrite',o=>o.put(lib,'stkLib')).catch(()=>tell2('تعذّر حفظ المكتبة'));
+// الصور المنزّلة تُرسم من ذاكرة مؤقتة؛ عند أول استخدام تُحمَّل ثم تُعاد الرسم تلقائياً
+const SI=new Map();
+function getSI(id){let r=SI.get(id);if(r)return r.img;r={img:null};SI.set(id,r);
+ image('stk:'+id).then(u=>{const m=new Image();m.onload=()=>{r.img=m;live.forEach(e=>{if(e.isConnected&&b)paint(e)})};m.src=u}).catch(()=>SI.delete(id));return null}
+const CDN_OM='https://cdn.jsdelivr.net/gh/hfg-gmuend/openmoji@15.0.0/color/svg/';
+const OM={
+'طبي':[['1F489','حقنة'],['1F48A','دواء'],['1FA7A','سماعة'],['1FA79','لاصق'],['1FA78','دم'],['1F9B7','سن'],['1F9B4','عظم'],['1F9EC','DNA'],['1F52C','مجهر'],['1F9EB','طبق مزرعة'],['1F9EA','أنبوب'],['1F9A0','ميكروب'],['1F9E0','دماغ'],['1FAC0','قلب'],['1FAC1','رئتان'],['1F3E5','مستشفى'],['1F691','إسعاف']],
+'حيوانات بيطرية':[['1F415','كلب'],['1F408','قط'],['1F404','بقرة'],['1F402','ثور'],['1F40E','حصان'],['1F416','خنزير'],['1F411','خروف'],['1F410','ماعز'],['1F413','ديك'],['1F414','دجاجة'],['1F423','كتكوت'],['1F407','أرنب'],['1F986','بطة'],['1F983','ديك رومي'],['1F42A','جمل'],['1F418','فيل'],['1F99C','ببغاء'],['1F41F','سمكة'],['1F422','سلحفاة'],['1F40D','أفعى'],['1F43E','آثار أقدام']],
+'لطيفة':[['1F436','كلب'],['1F431','قط'],['1F42E','بقرة'],['1F437','خنزير'],['1F434','حصان'],['1F430','أرنب'],['1F42D','فأر'],['1F425','كتكوت'],['1F496','قلب'],['1F49C','قلب بنفسجي'],['1F380','فيونكة'],['2728','نجوم'],['1F31F','نجمة'],['1F338','زهرة']]};
+const CHIPS=[['طب بيطري','veterinary'],['كلب وقط','dog cat veterinary'],['أبقار وأغنام','cattle sheep'],['دواجن','poultry chicken'],['خيل','horse anatomy'],['تشريح','anatomy'],['أدوات جراحية','surgical instruments'],['مختبر','laboratory microscope'],['أدوية','syringe medicine'],['طبي لطيف','cute medical'],['بيطري لطيف','cute veterinary cartoon']];
+const MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml'};
+async function getBlob(url){const n=NP();
+ if(n&&n.CapacitorHttp){const r=await n.CapacitorHttp.get({url,responseType:'blob'});if(r.status!==200)throw new Error('HTTP '+r.status);if(String(r.data).length>12e6)throw new Error('الصورة كبيرة جداً');
+  const bin=atob(r.data),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+  const ext=((url.split('?')[0].match(/\.(\w+)$/)||[])[1]||'').toLowerCase(),h=r.headers||{};return new Blob([u],{type:MIME[ext]||h['Content-Type']||h['content-type']||'image/png'})}
+ const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()}
+// يحوّل أي صورة (SVG أو PNG أو JPG...) إلى PNG بحد أقصى 512 بكسل مع الحفاظ على الشفافية
+async function toPng(blob){const S=512;let svg=/svg/.test(blob.type);
+ if(!svg){const head=await blob.slice(0,300).text();svg=/<svg[\s>]/.test(head)}
+ if(svg){let t=await blob.text();t=t.replace(/<svg\b([^>]*)>/,(m,a)=>{const vb=(a.match(/viewBox="([^"]+)"/)||[])[1];let w=(a.match(/\swidth="([\d.]+)/)||[])[1],h=(a.match(/\sheight="([\d.]+)/)||[])[1];
+   if(!w||!h){const v=vb?vb.split(/[\s,]+/).map(Number):[0,0,S,S];w=v[2]||S;h=v[3]||S}return'<svg'+a.replace(/\s(width|height)="[^"]*"/g,'')+' width="'+w+'" height="'+h+'">'});blob=new Blob([t],{type:'image/svg+xml'})}
+ const u=URL.createObjectURL(blob);try{const m=new Image();m.src=u;await m.decode();const w=m.naturalWidth||S,h=m.naturalHeight||S,k=S/Math.max(w,h),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(m,0,0,c.width,c.height);
+  const out=await new Promise(ok=>c.toBlob(ok,'image/png'));if(!out)throw new Error('تعذّر تحويل الصورة');return{blob:out,ar:c.width/c.height}}finally{URL.revokeObjectURL(u)}}
+async function addToLib(m){const old=lib.find(x=>x.src===m.src);if(old)return old;
+ const{blob,ar}=await toPng(await getBlob(m.dl)),id=uid();mem['stk:'+id]=blob;await io('readwrite',o=>o.put(blob,'stk:'+id));
+ const it={id,t:(m.t||'').slice(0,80),cr:(m.cr||'').slice(0,120),lic:m.lic||'',src:m.src,ar:Math.round(ar*1000)/1000,time:Date.now()};lib.unshift(it);await saveLib();stkUI();return it}
+async function searchWiki(q){const j=await getJson('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=24&gsrsearch='+encodeURIComponent(q+' filetype:drawing')+'&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=512');
+ return Object.values((j.query&&j.query.pages)||{}).filter(p=>p.imageinfo&&p.imageinfo[0]).sort((a,c)=>a.index-c.index).map(p=>{const i=p.imageinfo[0],e=i.extmetadata||{};
+  return{src:i.descriptionurl||i.url,th:i.thumburl||i.url,dl:i.thumburl||i.url,t:p.title.replace(/^File:/,'').replace(/\.\w+$/,''),cr:((e.Artist||{}).value||'').replace(/<[^>]*>/g,'').trim(),lic:(e.LicenseShortName||{}).value||''}})}
+async function searchOV(q){const j=await getJson('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&category=illustration&license=cc0,pdm,by,by-sa&page_size=24');
+ return(j.results||[]).map(r=>{const ok=/^(png|svg)$/i.test(r.filetype||'');return{src:r.foreign_landing_url||r.url,th:r.thumbnail||r.url,dl:ok?r.url:(r.thumbnail||r.url),t:r.title||q,cr:r.creator||'',lic:(r.license||'').toUpperCase()+(r.license_version?' '+r.license_version:'')}})}
+function libCard(m,after){const inLib=()=>lib.some(x=>x.src===m.src),c=el('button','lc'),im=el('img');im.loading='lazy';im.alt=m.t||'';im.src=m.th;im.onerror=()=>{c.style.opacity='.35'};c.append(im);
+ const ck=el('i','ck');c.append(ck);const mark=()=>{ck.textContent=inLib()?'✓':'+';c.classList.toggle('in',inLib())};mark();
+ if(m.lbl||m.lic){const l=el('span','lic');l.textContent=m.lbl||m.lic;c.append(l)}
+ c.onclick=async()=>{if(inLib()){tell2('هذا الملصق في مكتبتك');return}ck.textContent='…';try{await addToLib(m);mark();tell2('تمت الإضافة إلى مكتبتي')}catch(e){mark();tell2('تعذّر التنزيل ('+((e&&e.message)||'خطأ')+'). جرّب ملصقاً آخر')}};return c}
+function openLib(tab='sets'){const body=el('div','lbody'),tabs=el('div','ltabs');
+ [['sets','مجموعات جاهزة'],['find','بحث في الإنترنت'],['mine','مكتبتي ('+lib.length+')']].forEach(([k,n])=>{const x=el('button');x.textContent=n;x.setAttribute('aria-pressed',k===tab);x.onclick=()=>openLib(k);tabs.append(x)});
+ openSheet([head('مكتبات الملصقات'),tabs,body]);
+ if(tab==='sets'){const n=el('p','lnote');n.textContent='ملصقات OpenMoji (رخصة CC BY-SA 4.0). اضغط الملصق لتنزيله إلى مكتبتك.';body.append(n);
+  Object.keys(OM).forEach(name=>{const h=el('h4');h.textContent=name;const g=el('div','lg');OM[name].forEach(([hex,t])=>g.append(libCard({src:'openmoji:'+hex,th:CDN_OM+hex+'.svg',dl:CDN_OM+hex+'.svg',t,lbl:t,cr:'OpenMoji',lic:'CC BY-SA 4.0'})));body.append(h,g)})}
+ else if(tab==='find'){const row=el('div','lsr'),inp=el('input');inp.type='search';inp.placeholder='ابحث: كلب، أبقار، تشريح، syringe...';inp.setAttribute('aria-label','بحث عن ملصقات');
+  const go=el('button','main');go.textContent='بحث';row.append(inp,go);const chips=el('div','lchips'),out=el('div','lres');
+  CHIPS.forEach(([n,q])=>{const x=el('button');x.textContent=n;x.onclick=()=>{inp.value=n;run(q)};chips.append(x)});
+  const nt=el('p','lnote');nt.textContent='النتائج من Wikimedia Commons وOpenverse بتراخيص مفتوحة. يظهر الترخيص على كل ملصق، وتُحفظ بيانات صاحب العمل مع الملصق.';
+  async function run(q0){let q=(q0||inp.value).trim();if(!q)return;out.textContent='جارٍ البحث…';
+   try{if(isAr(q)){try{q=await translate(q,'en')}catch(_){}}}catch(_){}
+   const[a,c]=await Promise.allSettled([searchWiki(q),searchOV(q)]),all=[],A=a.value||[],C=c.value||[];for(let k=0;k<Math.max(A.length,C.length);k++){if(A[k])all.push(A[k]);if(C[k])all.push(C[k])}
+   out.textContent='';if(!all.length){out.textContent=(a.status==='rejected'&&c.status==='rejected')?'تعذّر الاتصال بمواقع الملصقات. تأكد من الإنترنت (وتعمل أفضل داخل تطبيق الأندرويد).':'لا نتائج لـ «'+q+'». جرّب كلمة أخرى.';return}
+   const g=el('div','lg');all.forEach(m=>g.append(libCard(m)));out.append(g)}
+  go.onclick=()=>run();inp.onkeydown=e=>{if(e.key==='Enter')run()};body.append(row,chips,nt,out)}
+ else{if(!lib.length){const n=el('p','lnote');n.textContent='مكتبتك فارغة. نزّل ملصقات من «مجموعات جاهزة» أو «بحث في الإنترنت».';body.append(n);return}
+  const n=el('p','lnote');n.textContent='ملصقاتك محفوظة في الجهاز وتعمل بدون إنترنت. اضغط الملصق لاستخدامه.';const g=el('div','lg'),info=el('p','lnote');body.append(n,g,info);
+  lib.forEach(it=>{const c=el('div','lc own'),im=el('img');image('stk:'+it.id).then(u=>im.src=u);im.alt=it.t;
+   const use=el('button','lu');use.setAttribute('aria-label','استخدام '+it.t);use.append(im);use.onclick=()=>{stk={i:it.id,ar:it.ar};cat='مكتبتي';stkUI();closeSheet();$('hint').textContent='اضغط على الصفحة لوضع الملصق'};
+   const del=el('button','ld');del.textContent='✕';del.setAttribute('aria-label','حذف من مكتبتي');del.onclick=async()=>{if(!confirm('حذف «'+it.t+'» من مكتبتي؟ (الملصقات الموضوعة في الدفاتر تبقى كما هي)'))return;lib=lib.filter(x=>x.id!==it.id);if(stk&&stk.i===it.id)stk=null;await saveLib();stkUI();openLib('mine')};
+   const inf=el('button','li2');inf.textContent='ⓘ';inf.setAttribute('aria-label','المصدر والترخيص');inf.onclick=()=>{info.textContent=(it.t||'')+(it.cr?' — '+it.cr:'')+(it.lic?' — '+it.lic:'')};c.append(use,del,inf);g.append(c)})}}
+
 function pick(v){if(te&&tool==='txt'){te.k.c=v;layoutText();refreshBar()}if(tool==='sel'){hiColor=v;return tools()}if(tool==='er'||tool==='hand'||tool==='stk')tool='pen';color=v;if(tool==='hi')hiColor=v;else penColor=v;tools()}
 function tools(){const base=tool==='dp'?prevTool:tool,dr=base==='pen'||base==='brush'||base==='hi'||base==='shp'||base==='txt';
  document.querySelectorAll('[data-t]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.t===base));
@@ -777,7 +854,7 @@ $('menu').addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.
 stkUI();
 tools();
 const r=indexedDB.open('daftari',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');
-r.onsuccess=()=>{db=r.result;const g=db.transaction('d').objectStore('d').get('books');g.onsuccess=()=>{books=g.result||[];library()}};
+r.onsuccess=()=>{db=r.result;loadLib();const g=db.transaction('d').objectStore('d').get('books');g.onsuccess=()=>{books=g.result||[];library()}};
 r.onerror=()=>{say('الحفظ غير متاح في هذا المتصفح.');library()};
 
 </script>
