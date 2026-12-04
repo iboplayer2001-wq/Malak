@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-visual">
-<title>MT</title>
+<title>TM</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b0d12">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap');
@@ -242,7 +242,7 @@ canvas.live.shp{opacity:1}
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs><linearGradient id="icg" gradientUnits="userSpaceOnUse" x1="2" y1="22" x2="22" y2="2"><stop offset="0" stop-color="#ff7ac6"/><stop offset=".5" stop-color="#b58cff"/><stop offset="1" stop-color="#6aa5ff"/></linearGradient></defs></svg>
 <div id="splash" dir="rtl" role="dialog" aria-label="ترحيب" hidden>
- <div class="halo"><img src="icon-512.png" alt="MT"></div>
+ <div class="halo"><img src="icon-512.png" alt="TM"></div>
  <h2>هذا التطبيق مخصّص لملاك فقط</h2>
  <p class="love">لعيونج الحلوات <i>💜</i></p>
  <button id="splashGo">ابدئي</button>
@@ -570,7 +570,14 @@ $('delBook').onclick=()=>{if(!confirm('نقل الدفتر إلى المحذوف
 $('bg').onchange=e=>{page().bg=e.target.value;const el=sheets()[i];unload(el);load(el);store()};
 $('name').oninput=e=>{b.name=e.target.value;store()};
 $('back').onclick=close;$('q').oninput=library;
-function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
+function download(url,name){
+ const C=window.Capacitor,P=C&&C.Plugins;
+ if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Filesystem&&P.Share){
+  (async()=>{try{const b=await (await fetch(url)).blob();
+   const d=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
+   const w=await P.Filesystem.writeFile({path:name,data:d,directory:'CACHE'});
+   await P.Share.share({title:name,url:w.uri,dialogTitle:'حفظ الملف'})}catch(e){if(!(e&&/cancel/i.test(String(e.message||e))))say('تعذّر حفظ الملف.')}})();return}
+ const a=document.createElement('a');a.href=url;a.download=name;a.click()}
 $('png').onclick=async()=>{commitText();const g=await flat(page());download(g.toDataURL(),'page-'+(i+1)+'.png')};
 const menu=o=>{$('menu').hidden=!o;$('more2').setAttribute('aria-expanded',o)};$('more2').onclick=()=>menu($('menu').hidden);
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu,#more2'))menu(false)});$('back').addEventListener('click',()=>menu(false));
@@ -661,6 +668,7 @@ for(let i=0;i<N;i++){
 const sh=document.createElement('i');sh.className='shoot';f.appendChild(sh);
 box.appendChild(f)})();
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 </script>
 <script>
 let dragEnd=0;
@@ -722,10 +730,10 @@ $('tsize').onchange=e=>{const v=parseFloat(e.target.value);if(te&&v>0)setT({z:Ma
 $('tcustom').oninput=e=>setT({c:e.target.value});
 $('tfont').onclick=()=>{const o=$('tfonts').hidden;$('tfonts').hidden=!o;$('tfont').setAttribute('aria-expanded',o);placeBar()};
 $('tdel').onclick=()=>{if(!te)return;te.k.s='';commitText()};$('tok').onclick=commitText;
-// ===== شاشة الترحيب: تظهر في أول فتح فقط =====
-(()=>{const sp=$('splash');let seen=false;try{seen=localStorage.getItem('daftari-welcome')==='1'}catch(_){}
+// ===== شاشة الترحيب: تظهر عند كل فتح للتطبيق =====
+(()=>{const sp=$('splash');let seen=false;try{seen=sessionStorage.getItem('daftari-welcome')==='1'}catch(_){}
  if(seen)return;sp.hidden=false;let done=false;
- const go=()=>{if(done)return;done=true;try{localStorage.setItem('daftari-welcome','1')}catch(_){}sp.classList.add('out');setTimeout(()=>sp.remove(),800)};
+ const go=()=>{if(done)return;done=true;try{sessionStorage.setItem('daftari-welcome','1')}catch(_){}sp.classList.add('out');setTimeout(()=>sp.remove(),800)};
  $('splashGo').onclick=go;setTimeout(go,9000)})();
 tools();
 </script>
