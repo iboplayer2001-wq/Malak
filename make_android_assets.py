@@ -22,3 +22,81 @@ for f in glob.glob(f'{res}/**/splash.png', recursive=True):
     bg.paste(ic, ((w - k) // 2, (h - k) // 2), ic)
     bg.save(f)
 print('assets ok')
+
+# ---- Notewise-style text actions: send the selected text to the phone's translation / search apps ----
+# Adds a tiny native plugin (TextActions) to the generated Android project and registers it in MainActivity.
+mains = glob.glob('android/app/src/main/java/**/MainActivity.java', recursive=True)
+if mains:
+    import re
+    main = mains[0]
+    pkg = re.search(r'^package\s+([\w.]+);', open(main, encoding='utf-8').read(), re.M).group(1)
+    d = os.path.dirname(main)
+    open(f'{d}/TextActionsPlugin.java', 'w', encoding='utf-8').write('''package %s;
+
+import android.app.SearchManager;
+import android.content.Intent;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+@CapacitorPlugin(name = "TextActions")
+public class TextActionsPlugin extends Plugin {
+
+    private Intent processText(String text) {
+        Intent i = new Intent(Intent.ACTION_PROCESS_TEXT);
+        i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_PROCESS_TEXT, text);
+        i.putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true);
+        return i;
+    }
+
+    @PluginMethod
+    public void translate(PluginCall call) {
+        String text = call.getString("text", "");
+        try {
+            Intent g = processText(text);
+            g.setPackage("com.google.android.apps.translate");
+            getActivity().startActivity(g);
+            call.resolve();
+            return;
+        } catch (Exception ignored) {
+        }
+        try {
+            getActivity().startActivity(processText(text));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("no_app");
+        }
+    }
+
+    @PluginMethod
+    public void search(PluginCall call) {
+        String text = call.getString("text", "");
+        try {
+            Intent i = new Intent(Intent.ACTION_WEB_SEARCH);
+            i.putExtra(SearchManager.QUERY, text);
+            getActivity().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("no_app");
+        }
+    }
+}
+''' % pkg)
+    open(main, 'w', encoding='utf-8').write('''package %s;
+
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(TextActionsPlugin.class);
+        super.onCreate(savedInstanceState);
+    }
+}
+''' % pkg)
+    print('text actions plugin ok:', pkg)
+else:
+    print('WARNING: MainActivity.java not found, text actions plugin skipped')

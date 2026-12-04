@@ -318,7 +318,7 @@ canvas.live.shp{opacity:1}
    <button id="skok" class="main" style="min-height:40px;padding:0 18px">تم</button>
   </div>
   <div id="tfonts" class="pill" hidden role="listbox" aria-label="نوع الخط"></div>
-  <div id="selbar" class="pill" hidden><button id="mark" class="main">تأشير</button><span id="hl" class="row" style="flex-wrap:nowrap"></span><button id="unmark">إزالة التأشير</button><button id="less">− كلمة</button><button id="more">+ كلمة</button><button id="copy">نسخ</button><button id="read" class="main">🔊 قراءة</button><button id="trans" class="main">🌐 ترجمة</button><button id="done">إغلاق</button></div>
+  <div id="selbar" class="pill" hidden><button id="mark" class="main">تأشير</button><span id="hl" class="row" style="flex-wrap:nowrap"></span><button id="unmark">إزالة التأشير</button><button id="less">− كلمة</button><button id="more">+ كلمة</button><button id="copy">نسخ</button><button id="read" class="main">🔊 قراءة</button><button id="trans" class="main">🌐 ترجمة</button><button id="srch">🔍 بحث</button><button id="done">إغلاق</button></div>
   <textarea id="out" readonly hidden aria-label="النص المحدد"></textarea>
   <div id="tr" class="pill" hidden><div class="trh"><select id="trl" aria-label="لغة الترجمة"><option value="ar">العربية</option><option value="en">English</option><option value="tr">Türkçe</option><option value="fa">فارسی</option><option value="ku">کوردی</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option><option value="ru">Русский</option></select><button id="trread">🔊 قراءة الترجمة</button><button id="trcopy">نسخ</button><button id="trapp">📲 تطبيق ترجمة</button><button id="trx" aria-label="إغلاق الترجمة">✕</button></div><div id="trout" dir="auto" aria-live="polite"></div></div>
  </div>
@@ -660,7 +660,14 @@ async function runTrans(){if(!sel)return;const t=selText();if(!t)return;const id
   if(!navigator.onLine){o.className='err';o.textContent='الترجمة تحتاج اتصالاً بالإنترنت';return}
  try{const r=await translate(t,tl);if(id!==trRun)return;trText=r;o.textContent=r}
  catch(e){if(id!==trRun)return;o.className='err';o.textContent='تعذّرت الترجمة داخل التطبيق ('+((e&&e.message)||'خطأ')+'). اضغط «📲 تطبيق ترجمة» لإرسال النص إلى تطبيق الترجمة في جهازك'}}
-$('trans').onclick=()=>{if(!sel)return;const t=selText();let pref='';try{pref=localStorage.getItem('trl')||''}catch(_){}
+// داخل تطبيق الأندرويد: يُرسل النص إلى تطبيق الترجمة في الجهاز (نافذة منبثقة من Google Translate) كما يفعل Notewise
+$('trans').onclick=async()=>{if(!sel)return;const t=selText(),n=NP();
+ if(n&&n.TextActions){try{await n.TextActions.translate({text:t});return}catch(_){tell2('لم أجد تطبيق ترجمة في الجهاز، سأترجم داخل التطبيق')}}
+ transInApp()};
+$('srch').onclick=async()=>{if(!sel)return;const t=selText(),n=NP();
+ if(n&&n.TextActions){try{await n.TextActions.search({text:t});return}catch(_){}}
+ window.open('https://www.google.com/search?q='+encodeURIComponent(t.slice(0,300)),'_blank','noopener')};
+function transInApp(){if(!sel)return;const t=selText();let pref='';try{pref=localStorage.getItem('trl')||''}catch(_){}
  $('trl').value=isAr(t)?(pref&&pref!=='ar'?pref:'en'):(pref||'ar');runTrans()};
 $('trl').onchange=()=>{try{if($('trl').value!=='ar'||!isAr(selText()))localStorage.setItem('trl',$('trl').value)}catch(_){}runTrans()};
 $('trread').onclick=()=>{if(trText)speak(trText,LANGTAG[$('trl').value]||'en-US',$('trread'))};
