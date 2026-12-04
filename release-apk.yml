@@ -1,0 +1,36 @@
+name: Publish APK release
+# يعمل تلقائياً بعد نجاح "Build APK" وينشر الـ APK في Releases ليحمّله زر التحديث داخل التطبيق.
+# لا يغيّر build-apk.yml ولا مفتاح التوقيع.
+on:
+  workflow_run:
+    workflows: ["Build APK"]
+    types: [completed]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: TM-apk
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V=$(python3 -c "import json;print(json.load(open('version.json'))['v'])")
+          cp app-debug.apk TM.apk
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release upload "v$V" TM.apk --clobber
+          else
+            gh release create "v$V" TM.apk --title "TM $V" --notes "الإصدار $V" --target "${{ github.event.workflow_run.head_sha }}"
+          fi

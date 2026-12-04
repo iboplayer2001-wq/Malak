@@ -1316,8 +1316,8 @@ window.TMpen={close};
 <script>
 // ===== التحقق من التحديث: دوامة الكريستال السكري =====
 (()=>{
-const APP_VER=41;                 // يجب أن يطابق رقم الإصدار في sw.js وversion.json
-const UPDATE_REPO='';             // اختياري: 'اسم-الحساب/اسم-المستودع'. إن تُرك فارغاً يسأل التطبيق مرة واحدة داخل الأندرويد ويحفظ الجواب
+const APP_VER=42;                 // يجب أن يطابق رقم الإصدار في sw.js وversion.json
+const UPDATE_REPO='';             // يُملأ تلقائياً أثناء بناء الـ APK على GitHub Actions (اسم-الحساب/اسم-المستودع). لا تكتبه يدوياً
 const box=$('upd'),vs=box.querySelector('.vs'),ob=box.querySelector('.ob'),of=box.querySelector('.of'),lab=$('updl'),labT=lab.querySelector('span'),dot=lab.querySelector('i');
 let busy=false,raf=0,t0=0,snap=false,snapP=0,lt=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1340,13 +1340,14 @@ function confetti(){const pal=['#F472B6','#38BDF8','#FEF08A','#C084FC','#FFFFFF'
   p.style.cssText='width:'+z+'px;height:'+z+'px;background:'+c+';box-shadow:0 0 8px '+c+';--dx:'+Math.cos(a)*d+'px;--dy:'+(Math.sin(a)*d-10)+'px;--dur:'+(.55+Math.random()*.35)+'s;clip-path:'+(i%2?DIA:STAR);
   vs.append(p);setTimeout(()=>p.remove(),950)}}
 // ---- مصدر الإصدار الأحدث ----
-const saved=()=>{try{return localStorage.getItem('tm-repo')||''}catch(_){return''}};
-function repoName(){let r=UPDATE_REPO||saved();
- if(!r){r=(prompt('اكتب اسم مستودع GitHub الذي فيه التطبيق، بالشكل: اسم-الحساب/اسم-المستودع')||'').trim();if(!/^[\w.-]+\/[\w.-]+$/.test(r))throw new Error('norepo');try{localStorage.setItem('tm-repo',r)}catch(_){}}return r}
+// الأندرويد: آخر Release على GitHub (رقمه في الوسم v42 وفيه ملف الـ APK). الموقع المثبّت: version.json من نفس الموقع
 async function remote(repo){
- if(repo){for(const br of['main','master']){try{const j=await getJson('https://raw.githubusercontent.com/'+repo+'/'+br+'/version.json?t='+Date.now());if(j&&j.v)return{...j,repo}}catch(_){}}
-  if(!UPDATE_REPO)try{localStorage.removeItem('tm-repo')}catch(_){}
-  throw new Error('fetch')}
+ if(repo){
+  let j;try{j=await getJson('https://api.github.com/repos/'+repo+'/releases/latest?t='+Date.now())}
+  catch(e){const x=new Error('norelease');x.userMsg=/404/.test(String(e&&e.message))?'لا يوجد إصدار منشور بعد في المستودع.':null;throw x}
+  const v=parseInt(String(j.tag_name||'').replace(/\D/g,''),10)||0,a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name||''));
+  if(!a){const x=new Error('noapk');x.userMsg='الإصدار المنشور لا يحتوي ملف APK.';throw x}
+  return{v,apk:a.browser_download_url,repo}}
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('fetch');return r.json()}
 // تطبيق مثبّت كموقع: يحمّل الملفات الجديدة إلى الذاكرة ثم يُعاد الفتح عليها
 async function webDownload(){const clear=async()=>{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}};
@@ -1356,17 +1357,29 @@ async function webDownload(){const clear=async()=>{if(window.caches){const ks=aw
   else if(!w)await clear()}else await clear()}
 // تطبيق الأندرويد: إصدار جديد = APK جديد، يُفتح رابط تحميله ويُثبَّت فوق القديم مع بقاء الدفاتر
 function openLink(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.hidden=true;document.body.append(a);a.click();a.remove()} // ليس window.open: التطبيق يعرّف دالة open خاصة به
+// الأندرويد: يحمّل الـ APK داخل التطبيق ثم يفتح نافذة التثبيت (أندرويد يطلب منك الضغط على «تثبيت» أخيراً)
+async function androidUpdate(j,v,o){
+ const U=NP().AppUpdate;
+ if(!U){o.after=()=>openLink(j.apk);o.msg='سيُفتح تحميل الإصدار '+v+'. افتح الملف المحمّل واختر «تثبيت».';return}
+ const c=await U.canInstall();
+ if(!c.allowed){await U.openSettings();o.msg='فعّل خيار «السماح من هذا المصدر» لتطبيق TM ثم ارجع واضغط المصاصة مرة أخرى (مرة واحدة فقط).';o.ms=10000;return}
+ let h=null;try{h=await U.addListener('progress',e=>label('جارٍ تحميل الإصدار '+v+'… '+e.percent+'%','#c084fc'))}catch(_){}
+ try{await U.download({url:j.apk})}
+ catch(e){const x=new Error('dl');x.userMsg='تعذّر تحميل التحديث. تأكد من الإنترنت وحاول مرة أخرى.';throw x}
+ finally{try{h&&h.remove&&await h.remove()}catch(_){}}
+ o.after=()=>U.install().catch(()=>label('تعذّر فتح التثبيت. حاول مرة أخرى.','#fb7185',6000));
+ o.msg='اكتمل تحميل الإصدار '+v+'. اضغط «تثبيت» في النافذة التالية. دفاترك تبقى كما هي.';o.ms=10000}
 async function run(){if(busy)return;busy=true;let repo=null;
- if(NP()){try{repo=repoName()}catch(_){label('لم يُحدَّد مستودع التحديث. اضغط المصاصة وأدخل اسمه.','#fb7185',6000);busy=false;return}}
+ if(NP()){repo=UPDATE_REPO;if(!repo){label('هذه النسخة لا تعرف مستودع التحديث. ثبّت أحدث APK مبنياً من GitHub مرة واحدة.','#fb7185',7000);busy=false;return}}
  stage('state-charge');label('تجميع الطاقة الكريستالية…','#fcd34d');await sleep(240);
  stage('state-vortex');startOrbit();label('جارٍ البحث عن تحديث…','#38bdf8');
  const t1=Date.now();let ok=true,msg='',after=null,ms=4200;
  try{const j=await remote(repo),v=+j.v||0;
   if(v<=APP_VER)msg='أنت على آخر إصدار (الإصدار '+APP_VER+') ✨';
   else{label('يوجد إصدار جديد '+v+'. جارٍ التحميل…','#c084fc');
-   if(repo){const url=j.apk||('https://github.com/'+repo+'/releases/latest');after=()=>openLink(url);msg='بدأ تحميل الإصدار '+v+'. عند انتهائه افتح الملف المحمّل واختر «تثبيت». دفاترك تبقى كما هي.';ms=12000}
+   if(repo){const o={after:null,msg:'',ms:12000};await androidUpdate(j,v,o);after=o.after;msg=o.msg;ms=o.ms}
    else{await webDownload();after=()=>{try{saving&&flush()}catch(_){}location.reload()};msg='تم تحميل التحديث. جارٍ إعادة الفتح…'}}}
- catch(e){console.warn('update check failed',e);ok=false;msg='تعذّر التحقق من التحديث. تأكد من اتصال الإنترنت وحاول مرة أخرى.';ms=6000}
+ catch(e){console.warn('update check failed',e);ok=false;msg=(e&&e.userMsg)||'تعذّر التحقق من التحديث. تأكد من اتصال الإنترنت وحاول مرة أخرى.';ms=6000}
  await sleep(Math.max(0,1700-(Date.now()-t1)));
  snap=true;snapP=0;await sleep(300);
  if(ok){stage('state-pop');confetti();label(msg,'#34d399',ms)}else{stage('state-err');label(msg,'#fb7185',ms)}

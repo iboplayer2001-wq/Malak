@@ -93,6 +93,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(TextActionsPlugin.class);
+        registerPlugin(AppUpdatePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
@@ -100,3 +101,174 @@ public class MainActivity extends BridgeActivity {
     print('text actions plugin ok:', pkg)
 else:
     print('WARNING: MainActivity.java not found, text actions plugin skipped')
+
+
+# ---- In-app updater: downloads the new APK inside the app and opens the Android installer ----
+if mains:
+    open(f'{d}/UpdateFileProvider.java', 'w', encoding='utf-8').write('''package %s;
+
+import androidx.core.content.FileProvider;
+
+public class UpdateFileProvider extends FileProvider {
+}
+''' % pkg)
+    open(f'{d}/AppUpdatePlugin.java', 'w', encoding='utf-8').write('''package %s;
+
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
+import androidx.core.content.FileProvider;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+@CapacitorPlugin(name = "AppUpdate")
+public class AppUpdatePlugin extends Plugin {
+
+    private File apkFile() {
+        File dir = new File(getContext().getCacheDir(), "update");
+        dir.mkdirs();
+        return new File(dir, "TM.apk");
+    }
+
+    @PluginMethod
+    public void canInstall(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("allowed", Build.VERSION.SDK_INT < 26 || getContext().getPackageManager().canRequestPackageInstalls());
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void openSettings(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getContext().getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("no_settings");
+        }
+    }
+
+    @PluginMethod
+    public void download(final PluginCall call) {
+        final String url = call.getString("url", "");
+        if (url.isEmpty()) {
+            call.reject("no_url");
+            return;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                File part = new File(apkFile().getParentFile(), "TM.apk.part");
+                try {
+                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                    c.setInstanceFollowRedirects(true);
+                    c.setConnectTimeout(20000);
+                    c.setReadTimeout(30000);
+                    c.setRequestProperty("User-Agent", "TM-updater");
+                    if (c.getResponseCode() != 200) {
+                        call.reject("http_" + c.getResponseCode());
+                        return;
+                    }
+                    long total = c.getContentLengthLong();
+                    long got = 0;
+                    int last = -1;
+                    InputStream in = c.getInputStream();
+                    FileOutputStream out = new FileOutputStream(part);
+                    byte[] buf = new byte[65536];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                        got += n;
+                        if (total > 0) {
+                            int pc = (int) (got * 100 / total);
+                            if (pc != last) {
+                                last = pc;
+                                JSObject o = new JSObject();
+                                o.put("percent", pc);
+                                notifyListeners("progress", o);
+                            }
+                        }
+                    }
+                    out.close();
+                    in.close();
+                    if (total > 0 && got != total) {
+                        part.delete();
+                        call.reject("incomplete");
+                        return;
+                    }
+                    File f = apkFile();
+                    if (f.exists()) f.delete();
+                    if (!part.renameTo(f)) {
+                        call.reject("save_failed");
+                        return;
+                    }
+                    call.resolve();
+                } catch (Exception e) {
+                    part.delete();
+                    call.reject("download_failed");
+                }
+            }
+        }).start();
+    }
+
+    @PluginMethod
+    public void install(PluginCall call) {
+        try {
+            File f = apkFile();
+            if (!f.exists()) {
+                call.reject("no_file");
+                return;
+            }
+            Uri u = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".updateprovider", f);
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(u, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("install_failed");
+        }
+    }
+}
+''' % pkg)
+
+    # file provider paths + manifest entries
+    xmldir = 'android/app/src/main/res/xml'
+    os.makedirs(xmldir, exist_ok=True)
+    open(f'{xmldir}/tm_update_paths.xml', 'w', encoding='utf-8').write(
+        '<?xml version="1.0" encoding="utf-8"?>\n<paths xmlns:android="http://schemas.android.com/apk/res/android">\n    <cache-path name="update" path="update/" />\n</paths>\n')
+    mf = 'android/app/src/main/AndroidManifest.xml'
+    m = open(mf, encoding='utf-8').read()
+    if 'REQUEST_INSTALL_PACKAGES' not in m:
+        m = m.replace('</manifest>', '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>')
+    if 'updateprovider' not in m:
+        prov = ('        <provider android:name=".UpdateFileProvider" android:authorities="${applicationId}.updateprovider" '
+                'android:exported="false" android:grantUriPermissions="true">\n'
+                '            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/tm_update_paths" />\n'
+                '        </provider>\n')
+        m = m.replace('</application>', prov + '    </application>')
+    open(mf, 'w', encoding='utf-8').write(m)
+    assert 'updateprovider' in m and 'REQUEST_INSTALL_PACKAGES' in m, 'manifest patch failed'
+    print('app update plugin ok')
+
+# ---- Put this repository's name into the app so the update button needs no typing ----
+repo = os.environ.get('GITHUB_REPOSITORY', '')
+if repo:
+    for f in ['www/index.html', 'android/app/src/main/assets/public/index.html']:
+        if os.path.exists(f):
+            t = open(f, encoding='utf-8').read()
+            t2 = t.replace("const UPDATE_REPO='';", "const UPDATE_REPO='%s';" % repo)
+            open(f, 'w', encoding='utf-8').write(t2)
+            print('update repo set in', f, '->', repo, '(changed)' if t != t2 else '(NOT FOUND)')
+else:
+    print('WARNING: GITHUB_REPOSITORY not set, update button will not know the repo')
