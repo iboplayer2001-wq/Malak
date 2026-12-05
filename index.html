@@ -40,7 +40,7 @@ canvas.live{pointer-events:none;opacity:.35}
 #sbar{display:flex;align-items:center;height:64px;border-radius:32px;background:#171a21;border:1.5px solid #2f3544;padding:0 8px;gap:4px}
 #sbar button{width:48px;min-height:48px;border:0;background:transparent;padding:0;display:grid;place-items:center;border-radius:50%}
 #q{border:0;background:transparent;min-height:48px;width:min(55vw,320px);padding:0 8px;outline:0;border-radius:0}
-.greet{margin:40px 0 22px}.greet h1{font-size:40px;line-height:1.3}.greet p{margin:8px 0 0;color:#d4c2ff;font-size:21px;font-weight:600;text-shadow:0 0 6px rgba(190,160,255,.9),0 0 18px rgba(150,100,255,.8),0 0 34px rgba(130,80,255,.55)}.greet p:empty{display:none}
+.greet{margin:40px 0 22px}.greet h1{font-size:clamp(30px,8.5vw,40px);line-height:1.3}.greet p{margin:8px 0 0;color:#d4c2ff;font-size:21px;font-weight:600;text-shadow:0 0 6px rgba(190,160,255,.9),0 0 18px rgba(150,100,255,.8),0 0 34px rgba(130,80,255,.55)}.greet p:empty{display:none}
 .chips{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px}
 #chips{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 #chips button{min-height:52px;border:0;background:transparent;color:var(--mute);border-radius:26px;padding:0 12px;display:flex;align-items:center;justify-content:center;min-width:48px;font-size:17px}
@@ -382,7 +382,7 @@ canvas.live.shp{opacity:1}
   <button class="round" id="bell" aria-label="الإشعارات" title="الإشعارات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.6 2H4.4zM10 20.6a2.2 2.2 0 004 0"/></svg><i id="bellN" hidden></i></button>
 
   </div>
-  <div class="greet"><h1 id="gt">مرحبًا</h1><p id="gs"></p></div>
+  <div class="greet"><h1 id="gt">مساؤو</h1><p id="gs"></p></div>
   <div class="chips">
    <div id="chips"><button data-f="all" aria-pressed="true">الجميع</button><button data-f="fav" aria-label="المفضلة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/></svg></button><button data-f="trash" aria-label="المحذوفات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg></button></div>
    <button class="round" id="libmenu" aria-label="المزيد"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg></button>
@@ -461,9 +461,15 @@ addEventListener('pagehide',()=>{commitText();saving&&flush()});document.addEven
 function flush(){clearTimeout(saving);saving=0;if(!db)return say('الحفظ غير متاح في هذا المتصفح.');const t=db.transaction('d','readwrite');t.objectStore('d').put(books,'books');t.onerror=t.onabort=()=>alert('تعذّر الحفظ. خذ نسخة احتياطية.')}
 // ===== المكتبة: مجلدات + دفاتر + مفضلة + محذوفات =====
 let cur=null,filt='all';
-// جمل الترحيب: تتغير في كل مرة يُفتح فيها التطبيق (أضف جملًا جديدة هنا)
-const PHRASES=['انت احلى بطوط','دنفوشي'];
-let phrase=PHRASES[0];try{const k=(parseInt(localStorage.getItem('daftari-phrase'))+1)%PHRASES.length||0;phrase=PHRASES[k];localStorage.setItem('daftari-phrase',k)}catch(_){phrase=PHRASES[Math.floor(Math.random()*PHRASES.length)]}
+// جمل الترحيب: تتغير في كل مرة يُفتح فيها التطبيق. الرقم بجانب كل جملة هو وزنها (احتمال ظهورها)؛ الجمل القديمة وزنها أعلى من الجديدة.
+const PHRASES=[['انت احلى بطوط',4],['دنفوشي',4],['أنتِ غيمةٌ ماطرةٌ، وشتاءٌ جميلٌ',1],['بيضاءُ كالقمر',1],['أميرةُ الثلج',1],['جميلةُ العينين',1],['الملكةُ الحسناءُ',1],['الجَنَّةُ والنَّارُ',1]];
+let phrase=PHRASES[0][0];
+try{let last=-1;try{last=parseInt(localStorage.getItem('daftari-phrase'))}catch(_){}
+ const c=PHRASES.map((x,i)=>i).filter(i=>i!==last),tot=c.reduce((t,i)=>t+PHRASES[i][1],0);let r=Math.random()*tot,k=c[c.length-1];
+ for(const i of c){r-=PHRASES[i][1];if(r<0){k=i;break}}
+ phrase=PHRASES[k][0];try{localStorage.setItem('daftari-phrase',k)}catch(_){}}catch(_){}
+// الترحيب حسب الوقت: صباحًا من 5:00 إلى 11:59، وما عدا ذلك مساءً
+const greeting=()=>{const h=new Date().getHours();return h>=5&&h<12?'صباحو عيونك الحلوات':'مساؤو'};
 const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36);
 const fo=id=>books.find(y=>y.folder&&y.id===id),nIn=id=>books.filter(y=>!y.folder&&!y.del&&y.f===id).length;
 const ar=n=>n.toLocaleString('ar-EG'),fmt=t=>t?new Date(t).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
@@ -522,7 +528,7 @@ function library(){
  if(cur&&(!fo(cur)||fo(cur).del))cur=null;
  const q=$('q').value.trim(),L=$('books'),fol=cur&&fo(cur);L.textContent='';
  const list=books.filter(x=>{if(q&&!x.name.includes(q))return false;if(filt==='trash')return!!x.del;if(x.del)return false;const p=x.f&&fo(x.f);if(p&&p.del)return false;if(filt==='fav')return!!x.fav;if(q)return true;return cur?x.f===cur:!p}).sort((a,z)=>!!z.folder-!!a.folder);
- $('gt').textContent=fol?fol.name:filt==='fav'?'المفضلة':filt==='trash'?'المحذوفات':'مرحبًا';
+ $('gt').textContent=fol?fol.name:filt==='fav'?'المفضلة':filt==='trash'?'المحذوفات':greeting();
  $('gs').textContent=fol?'مجلد':filt==='all'?phrase:'';
  $('fback').hidden=!fol;
  document.querySelectorAll('#chips button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.f===filt));
@@ -1460,7 +1466,7 @@ window.TMpen={close};
 <script>
 // ===== التحقق من التحديث: دوامة الكريستال السكري =====
 (()=>{
-const APP_VER=50;                 // يجب أن يطابق رقم الإصدار في sw.js وversion.json
+const APP_VER=51;                 // يجب أن يطابق رقم الإصدار في sw.js وversion.json
 const UPDATE_REPO='';             // يُملأ تلقائياً أثناء بناء الـ APK على GitHub Actions (اسم-الحساب/اسم-المستودع). لا تكتبه يدوياً
 const box=$('upd'),vs=box.querySelector('.vs'),ob=box.querySelector('.ob'),of=box.querySelector('.of'),lab=$('updl'),labT=lab.querySelector('span'),dot=lab.querySelector('i');
 let busy=false,raf=0,t0=0,snap=false,snapP=0,lt=0;
