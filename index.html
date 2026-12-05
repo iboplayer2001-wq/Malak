@@ -538,7 +538,7 @@ function library(){
   const go=()=>{if(x.del)return itemMenu(x);if(x.folder){cur=x.id;filt='all';$('q').value='';library();$('lib').scrollTo(0,0)}else open(x)};
   e.onclick=()=>{if(Date.now()-dragEnd<500)return;go()};e.onkeydown=ev=>{if(ev.key==='Enter')go()};if(!x.folder&&!x.del)holdDrag(e,x);L.append(e)});
  const tok=++lt,qu=[...pend];[0,1,2].forEach(async()=>{for(let a;a=qu.shift();){try{const u=await thumb(a[0]);if(tok!==lt)return;a[1].src=u}catch(_){}}})}
-function open(x){commitText();endStk();b=x;i=0;sel=null;tool='hand';tools();$('lib').hidden=true;$('ed').hidden=false;$('name').value=b.name;zoom=1;b.pages.slice(0,4).forEach(p=>{if(p.img)image(p.img).catch(()=>{})});render();$('view').scrollTo(0,0)}
+function open(x){try{window.TMStats&&TMStats.seen(x)}catch(_){}commitText();endStk();b=x;i=0;sel=null;tool='hand';tools();$('lib').hidden=true;$('ed').hidden=false;$('name').value=b.name;zoom=1;b.pages.slice(0,4).forEach(p=>{if(p.img)image(p.img).catch(()=>{})});render();$('view').scrollTo(0,0)}
 function close(){commitText();endStk();b=null;$('ed').hidden=true;$('lib').hidden=false;library()}
 function ruled(g,bg){g.strokeStyle=g.fillStyle='#c3cede';g.lineWidth=1.5;
  for(let y=80;y<H;y+=60){if(bg==='lined'||bg==='grid'){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}if(bg==='dots')for(let a=60;a<W;a+=60)g.fillRect(a-2,y-2,4,4)}
@@ -1436,7 +1436,7 @@ window.TMpen={close};
 <script>
 // ===== التحقق من التحديث: دوامة الكريستال السكري =====
 (()=>{
-const APP_VER=46;                 // يجب أن يطابق رقم الإصدار في sw.js وversion.json
+const APP_VER=49;                 // يجب أن يطابق رقم الإصدار في sw.js وversion.json
 const UPDATE_REPO='';             // يُملأ تلقائياً أثناء بناء الـ APK على GitHub Actions (اسم-الحساب/اسم-المستودع). لا تكتبه يدوياً
 const box=$('upd'),vs=box.querySelector('.vs'),ob=box.querySelector('.ob'),of=box.querySelector('.of'),lab=$('updl'),labT=lab.querySelector('span'),dot=lab.querySelector('i');
 let busy=false,raf=0,t0=0,snap=false,snapP=0,lt=0;
@@ -1550,8 +1550,8 @@ window.TMupd={run,ver:APP_VER};
 <script>
 /* ===== مركز الإشعارات v46: صندوق وارد + ربط بتطبيق خارجي عبر واجهة بسيطة (راجع NOTIFICATIONS.md) ===== */
 (()=>{
-const MAXN=300,KEY='notif',TYPES={info:'#5b9bff',success:'#4ade80',warn:'#facc15',urgent:'#ff4d6d'};
-let N={cfg:{url:'',token:'',iv:60,on:true,sys:true,dev:'',cursor:''},items:[],st:null},ready=false,timer=0,busy=false,body=null,msg=null,tab='inbox',lastPull=0;
+const DEF_URL='https://tm-notify.iboplayer2001.workers.dev/notifications',MAXN=300,KEY='notif',TYPES={info:'#5b9bff',success:'#4ade80',warn:'#facc15',urgent:'#ff4d6d'};
+let N={cfg:{url:'',unl:false,token:'',iv:300,on:true,sys:true,dev:'',cursor:'',shr:false,pa:0,docs:{},m49:0},items:[],st:null},ready=false,timer=0,busy=false,body=null,msg=null,tab='inbox',lastPull=0;
 const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const btn=(t,f,c)=>{const b=E('button',c||'',t);b.onclick=f;return b};
 const fmt=n=>(+n).toLocaleString('ar-EG');
@@ -1562,7 +1562,10 @@ const save=()=>io('readwrite',o=>o.put(N,KEY)).catch(()=>{});
 const dbWait=()=>new Promise(ok=>{let n=0;const t=setInterval(()=>{if(db||++n>100){clearInterval(t);ok()}},40)});
 let loading=null;
 const load=()=>loading||(loading=(async()=>{await dbWait();let got=false;try{const v=await io('readonly',o=>o.get(KEY));got=true;if(v&&v.cfg){N.cfg={...N.cfg,...v.cfg};N.items=Array.isArray(v.items)?v.items:[];N.st=v.st||null}}catch(_){}
- if(!N.cfg.dev){N.cfg.dev='d-'+uid();if(got||!db)save()}ready=true})());
+ if(!N.cfg.dev){N.cfg.dev='d-'+uid();if(got||!db)save()}
+ if(!N.cfg.url&&!N.cfg.unl){N.cfg.url=DEF_URL;if(got||!db)save()} // الخادم الافتراضي مدمج؛ لا يُعاد وصله بعد «فصل الربط» (unl)
+ if(!N.cfg.m49){if(+N.cfg.iv===60)N.cfg.iv=300;N.cfg.m49=1;if(got||!db)save()} // الفحص الافتراضي صار كل 5 دقائق
+ ready=true})());
 const unread=()=>N.items.filter(x=>!x.r).length;
 // ---- تحويل أي عنصر قادم من الخادم إلى شكل موحَّد وآمن (النص فقط، بدون HTML) ----
 function norm(x){if(!x||typeof x!=='object')return null;
@@ -1613,9 +1616,20 @@ async function pull(manual){await load();const c=N.cfg;if(busy||!c.url)return fa
   const first=!N.cfg.cursor&&!N.items.length,fresh=merge(list,first);
   if(d&&!Array.isArray(d)&&(d.cursor!=null||d.next!=null||d.last!=null)){N.cfg.cursor=clip(d.cursor??d.next??d.last,200)}
   if(first&&fresh.length)toast([{title:'تم استلام '+fmt(fresh.length)+' إشعار',body:''}]);
-  setStatus(true,fresh.length?'وصل '+fmt(fresh.length)+' إشعار جديد':'متصل — لا جديد');save();return true}
+  setStatus(true,fresh.length?'وصل '+fmt(fresh.length)+' إشعار جديد':'متصل — لا جديد');save();ping();return true}
  catch(e){setStatus(false,'تعذّر الاتصال بالخادم'+(e&&e.name==='AbortError'?' (انتهت المهلة)':'')+(location.protocol==='https:'&&!NP()?' — إن كان الخادم لا يسمح بـ CORS فلن يعمل من المتصفح':''));return false}
  finally{busy=false}}
+// ---- إحصاءات مجهولة لخادم المالك فقط: نبضة يومية (معرّف عشوائي + الإصدار)، وأسماء الملازم المفتوحة فقط إن فعّل المستخدم الخيار ----
+const sameHost=()=>{try{return new URL(N.cfg.url).origin===new URL(DEF_URL).origin}catch(_){return false}};
+async function httpPost(u,body){const n=NP();
+ if(n&&n.CapacitorHttp)return await n.CapacitorHttp.post({url:u,headers:{'Content-Type':'application/json'},data:JSON.parse(body),connectTimeout:15000,readTimeout:20000});
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+ try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body,signal:c.signal});return{status:r.status}}finally{clearTimeout(t)}}
+async function ping(){try{const c=N.cfg;if(!c.on||!c.url||!sameHost()||!navigator.onLine||Date.now()-(c.pa||0)<20*36e5)return;
+ const docs=c.shr?Object.entries(c.docs||{}).sort((a,z)=>z[1]-a[1]).slice(0,8).map(([n,k])=>({n,c:k})):[];
+ const r=await httpPost(new URL(DEF_URL).origin+'/ping',JSON.stringify({device:c.dev,v:APP_VER,share:!!c.shr,docs}));
+ if(r&&r.status>=200&&r.status<300){c.pa=Date.now();c.docs={};save()}}catch(_){}}
+const seen=b=>{try{if(!N.cfg.shr||!b||b.folder)return;const n=clip(b.name,40).trim();if(!n)return;const d=N.cfg.docs=N.cfg.docs||{};if(!d[n]&&Object.keys(d).length>=20)return;d[n]=Math.min(999,(d[n]||0)+1);save()}catch(_){}};
 function schedule(){clearInterval(timer);timer=0;const c=N.cfg;if(!c.on||!c.url||!c.iv)return;timer=setInterval(()=>{if(!document.hidden)pull()},Math.max(15,c.iv)*1000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&N.cfg.on&&N.cfg.url&&Date.now()-lastPull>10000)pull()});
 addEventListener('online',()=>{if(ready&&N.cfg.on&&N.cfg.url)pull()});
@@ -1643,17 +1657,18 @@ function drawLink(){body.textContent='';const c=N.cfg,F=(l,v,ph,type)=>{const w=
  const iv=E('select','sin');[[0,'يدوياً فقط (زر تحديث)'],[30,'كل 30 ثانية'],[60,'كل دقيقة'],[300,'كل 5 دقائق'],[900,'كل 15 دقيقة']].forEach(([v,t])=>{const o=E('option','',t);o.value=v;if(+c.iv===v)o.selected=true;iv.append(o)});iv.setAttribute('aria-label','فترة الفحص');
  const sw1=E('label','nsw'),on=document.createElement('input');on.type='checkbox';on.checked=!!c.on;sw1.append(on,E('span','','تفعيل الربط'));
  const sw2=E('label','nsw'),sy=document.createElement('input');sy.type='checkbox';sy.checked=!!c.sys;sw2.append(sy,E('span','','إظهار الإشعارات في شريط الجهاز'));
- body.append(w1,w2,E('p','lnote','فترة الفحص (تعمل أثناء فتح التطبيق):'),iv,sw1,sw2);
+ const sw3=E('label','nsw'),shc=document.createElement('input');shc.type='checkbox';shc.checked=!!c.shr;sw3.append(shc,E('span','','📊 مشاركة أسماء الملازم التي أفتحها (دون اسمك) لتحسين المحتوى'));
+ body.append(w1,w2,E('p','lnote','فترة الفحص (تعمل أثناء فتح التطبيق):'),iv,sw1,sw2,sw3,E('p','lnote','عند الربط بخادم المالك يرسل التطبيق مرة يومياً معرّفاً عشوائياً للجهاز ورقم الإصدار لمعرفة عدد المستخدمين فقط. أسماء الملازم لا تُرسل إلا إذا فعّلت الخيار أعلاه، ويمكنك إيقافه متى شئت.'));
  const st=E('p','nst'+(N.st?N.st.ok?' ok':' bad':''),N.st?N.st.text+' — '+rel(N.st.t):'لم يُجرَ أي فحص بعد');body.append(st);
  body.append(btn('💾 حفظ وفحص الاتصال',async()=>{const u=url.value.trim();if(u&&!okUrl(u)){st.className='nst bad';st.textContent='العنوان يجب أن يبدأ بـ https:// (أو http://localhost للتجربة)';return}
-  if(u!==c.url)c.cursor='';Object.assign(c,{url:u,token:tok.value.trim(),iv:+iv.value,on:on.checked,sys:sy.checked});
+  if(u!==c.url)c.cursor='';Object.assign(c,{url:u,unl:!u,token:tok.value.trim(),iv:+iv.value,on:on.checked,sys:sy.checked,shr:shc.checked});if(!c.shr)c.docs={};
   if(c.sys&&!(await askPerm())){c.sys=false;sy.checked=false;msg.textContent='لم يُمنح إذن الإشعارات، فبقيت الإشعارات داخل التطبيق فقط'}
   await save();schedule();if(!c.url){setStatus(true,'تم الحفظ');return}st.className='nst';st.textContent='جارٍ الفحص…';const ok=await pull(true);if(ok)badge()},'main'),
   btn('🧪 إشعار تجريبي',async()=>{if(!(await askPerm())){msg.textContent='لم يُمنح إذن الإشعارات'}const n={id:'test-'+Date.now(),title:'إشعار تجريبي',body:'إذا ظهر لك هذا فالإشعارات تعمل ✅',type:'success',from:'TM'};merge([n]);msg.textContent='أُرسل إشعار تجريبي'}),
-  btn('🗑 فصل الربط',async()=>{if(!confirm('فصل الربط ومسح الإعدادات؟ (تبقى الإشعارات المحفوظة)'))return;Object.assign(c,{url:'',token:'',cursor:''});N.st=null;await save();schedule();drawLink()}));
+  btn('🗑 فصل الربط',async()=>{if(!confirm('فصل الربط ومسح الإعدادات؟ (تبقى الإشعارات المحفوظة)'))return;Object.assign(c,{url:'',unl:true,token:'',cursor:''});N.st=null;await save();schedule();drawLink()}));
  const dev=E('p','lnote');dev.append('معرّف هذا الجهاز (يُرسل للخادم كمعامل device لاستهدافه): ');const code=E('code','',c.dev);code.dir='ltr';dev.append(code);body.append(dev)}
 // ---- واجهة برمجية للتطبيقات الأخرى داخل نفس الصفحة ----
-window.TMNotify={push:async(x)=>{await load();return merge(x).length},open:()=>openCenter('inbox'),unread:()=>unread(),pull:()=>pull(true)};
+window.TMStats={seen};window.TMNotify={push:async(x)=>{await load();return merge(x).length},open:()=>openCenter('inbox'),unread:()=>unread(),pull:()=>pull(true)};
 // ---- ربط الواجهة ----
 const bell=document.getElementById('bell');if(bell)bell.onclick=()=>openCenter('inbox');
 const tz=document.getElementById('ntoast');if(tz)tz.onclick=()=>{tz.hidden=true;openCenter('inbox')};

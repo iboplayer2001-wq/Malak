@@ -54,3 +54,5 @@ TMNotify.pull()    // فحص فوري للخادم
 
 ## الخادم المستخدم فعلياً (خاص بالمالك)
 الخادم الحالي هو Cloudflare Worker: `https://tm-notify.iboplayer2001.workers.dev` (المسار `/notifications` للتطبيق، و`/admin` للإرسال). كوده `cloudflare-worker/worker.js`، وإعداداته: KV باسم `NOTIFS` (المخزن tm-notifs) وسرّ `ADMIN_KEY`. التفاصيل في README.md تحت «خادم الإشعارات الخاص بالمالك».
+
+**الإحصاءات (الإصدار 49):** يضيف الخادم المسارين `POST /ping` (من التطبيق) و`GET /api/stats` (للمالك، بالترويسة `X-Admin-Key`). الشرح الكامل والتحذيرات في README.md.
