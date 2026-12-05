@@ -139,7 +139,7 @@ input[type=range]{accent-color:var(--accent);border:0;background:transparent;wid
 #trout{max-height:150px;overflow:auto;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);line-height:1.8;white-space:pre-wrap;user-select:text;-webkit-user-select:text}#trout.err{color:var(--danger)}
 #out{width:100%;min-height:70px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 #menu{position:absolute;top:calc(146px + env(safe-area-inset-top,0px));inset-inline-end:10px;z-index:9;display:flex;flex-direction:column;gap:8px;background:#1a1c22;border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 18px 40px var(--shadow);width:min(260px,calc(100% - 20px))}
-#view{flex:1;min-height:0;overflow:auto;padding:calc(150px + env(safe-area-inset-top,0px)) 12px 110px;direction:ltr;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#view{flex:1;min-height:0;overflow:auto;overflow-anchor:none;transition:padding-top .18s ease;padding:calc(var(--tbh,calc(144px + env(safe-area-inset-top,0px))) + 6px) 12px 110px;direction:ltr;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #hint{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);background:#15171d;color:#e8eaf0;border:1px solid #2c313b;padding:10px 18px;border-radius:18px;z-index:7;pointer-events:none;max-width:90%;text-align:center;font-size:14px}#hint:empty{display:none}
 #pgnav{position:absolute;inset-inline-start:8px;top:50%;transform:translateY(-50%);flex-direction:column;z-index:6}
 #ur{position:absolute;inset-inline-start:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6}#ed.read #ur{display:none}
@@ -389,6 +389,11 @@ canvas.live.shp{opacity:1}
 #opts #cgrp[hidden]{display:none}
 .pp-b{display:flex;gap:8px;align-items:center}
 .pp-dp{width:34px;min-height:34px;height:34px;border-radius:50%;border:0;padding:0;background:#2a2150;color:#d4c2ff;display:grid;place-items:center}.pp-dp svg{width:20px;height:20px}
+#tb{transition:opacity .16s ease,transform .16s ease}
+#ed.focus #tb{opacity:0;transform:translateY(-14px)}#ed.focus #tb,#ed.focus #tb>*{pointer-events:none}
+#peek{position:absolute;top:calc(env(safe-area-inset-top,0px) + 2px);left:50%;transform:translateX(-50%);width:96px;height:26px;z-index:7;display:none;background:none;border:0;padding:0;min-height:0}
+#peek i{display:block;width:46px;height:5px;margin:4px auto;border-radius:3px;background:#a06bff;opacity:.9;box-shadow:0 0 10px rgba(160,107,255,.7)}#ed.focus #peek{display:block}
+@media (prefers-reduced-motion:reduce){#tb{transition:none}}
 </style>
 </head>
 <body>
@@ -467,12 +472,14 @@ canvas.live.shp{opacity:1}
   <input id="name" aria-label="اسم الدفتر" placeholder="اسم الدفتر">
   <select id="bg" aria-label="نوع الورق"><option value="blank">ورق أبيض</option><option value="lined">مسطّر</option><option value="grid">مربعات</option><option value="dots">منقّط</option></select>
   <button id="penOnly" aria-pressed="false">القلم فقط</button>
+  <button id="autoHide" aria-pressed="false">إخفاء الأشرطة أثناء الكتابة والتمرير</button>
   <button id="addPage">+ صفحة جديدة</button>
   <button id="png">حفظ الصفحة صورة</button>
   <button id="delPage">حذف الصفحة</button>
   <button id="delBook">حذف الدفتر</button>
  </div>
  <div id="view"><div id="pages"></div></div>
+ <button id="peek" aria-label="إظهار الأشرطة"><i></i></button>
  <div id="hint" role="status"></div>
  <div id="pgnav" class="pill"><button class="ib" id="prev" aria-label="السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button class="ib" id="next" aria-label="التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
  <div id="ur" class="pill" role="toolbar" aria-label="تراجع وإعادة"><button class="ib" id="undo" aria-label="تراجع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg></button><button class="ib" id="redo" aria-label="إعادة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></svg></button></div>
@@ -1494,7 +1501,7 @@ window.TMpen={close};
 <script>
 // ===== التحقق من التحديث: دوامة الكريستال السكري =====
 (()=>{
-const APP_VER=52;                 // يجب أن يطابق رقم الإصدار في sw.js وversion.json
+const APP_VER=56;                 // يجب أن يطابق رقم الإصدار في sw.js وversion.json
 const UPDATE_REPO='';             // يُملأ تلقائياً أثناء بناء الـ APK على GitHub Actions (اسم-الحساب/اسم-المستودع). لا تكتبه يدوياً
 const box=$('upd'),vs=box.querySelector('.vs'),ob=box.querySelector('.ob'),of=box.querySelector('.of'),lab=$('updl'),labT=lab.querySelector('span'),dot=lab.querySelector('i');
 let busy=false,raf=0,t0=0,snap=false,snapP=0,lt=0;
@@ -1740,6 +1747,24 @@ const tz=document.getElementById('ntoast');if(tz)tz.onclick=()=>{tz.hidden=true;
  const n=NP();if(n&&n.LocalNotifications){try{n.LocalNotifications.addListener('localNotificationActionPerformed',()=>openCenter('inbox'))}catch(_){}}
  if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.tm==='open-notifs')openCenter('inbox')})})();
 })();
+</script>
+<script>
+/* v53: بداية الصفحة تتبع ارتفاع الأشرطة الفعلي (الكبسولات + لوحة الملصقات/الأشكال/الخيارات) فلا تغطي النص */
+(()=>{const tb=document.getElementById('tb'),ed=document.getElementById('ed');if(!tb||!ed||!window.ResizeObserver)return;
+ let raf=0;const set=()=>{raf=0;const h=Math.ceil(tb.getBoundingClientRect().height);if(h>0)ed.style.setProperty('--tbh',h+'px')};
+ new ResizeObserver(()=>{if(!raf)raf=requestAnimationFrame(set)}).observe(tb);set()})();
+/* v54: الأشرطة تختفي تلقائياً أثناء الكتابة بالقلم وعند تمرير المستند للأسفل، وتعود بعد توقف الكتابة أو بالتمرير للأعلى أو بلمس المقبض الصغير */
+(()=>{const ed=$('ed'),v=$('view'),KEY='tm_autohide',DRAW=['pen','brush','hi','er','shp'],down=new Set();let on=true,timer=0,by='',ly=0,touched=0;
+ on=false;try{on=localStorage.getItem(KEY)==='1'}catch(_){}
+ const hid=()=>ed.classList.contains('focus'),hide=w=>{if(!on||ed.hidden||hid()&&by===w)return;by=w;ed.classList.add('focus')},show=()=>{clearTimeout(timer);by='';ed.classList.remove('focus')};
+ v.addEventListener('pointerdown',e=>{touched=Date.now();down.add(e.pointerId);if(on&&DRAW.includes(tool)&&e.target.closest('#pages')){clearTimeout(timer);hide('draw')}},true);
+ const up=e=>{touched=Date.now();down.delete(e.pointerId);if(by==='draw'&&hid()&&!down.size){clearTimeout(timer);timer=setTimeout(()=>{if(!down.size)show()},2500)}};
+ v.addEventListener('pointerup',up,true);v.addEventListener('pointercancel',up,true);v.addEventListener('wheel',()=>{touched=Date.now()},{passive:true});
+ // التمرير: يُخفي فقط إن كان بيد المستخدم (لا عند أزرار التنقل بين الصفحات)
+ v.addEventListener('scroll',()=>{const y=v.scrollTop,d=y-ly;ly=y;if(!on||Math.abs(d)<8||by==='draw'&&hid())return;if(Date.now()-touched>1500)return;if(d>0&&y>60)hide('scroll');else if(d<0&&by==='scroll')show()},{passive:true});
+ $('peek').onclick=show;
+ new MutationObserver(show).observe(ed,{attributes:true,attributeFilter:['hidden']});
+ const sw=$('autoHide');if(sw){sw.setAttribute('aria-pressed',on);sw.onclick=()=>{on=!on;sw.setAttribute('aria-pressed',on);try{localStorage.setItem(KEY,on?'1':'0')}catch(_){}if(!on)show()}}})();
 </script>
 </body>
 </html>
