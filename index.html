@@ -147,8 +147,8 @@ input[type=range]{accent-color:var(--accent);border:0;background:transparent;wid
 .fr{display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:0 6px}.fr i{display:block;width:28px;height:1px;background:#4a5262}.fr span{font-size:13px;color:#9aa3b2}
 #num{width:46px;min-height:24px;height:24px;padding:0;border:0;background:transparent;text-align:center;font-weight:700;color:#fff;-moz-appearance:textfield;border-radius:0}#num::-webkit-inner-spin-button,#num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #zoom{border:0;background:transparent;min-height:44px;font-weight:600;padding:0 12px}
-#ed.min #r2,#ed.min #stkbar,#ed.min #shpbar{display:none}
-#ed.read #r2,#ed.read #stkbar,#ed.read #shpbar{display:none}
+#ed.min #r2,#ed.min #r3,#ed.min #stkbar,#ed.min #shpbar{display:none!important}
+#ed.read #r2,#ed.read #r3,#ed.read #stkbar,#ed.read #shpbar{display:none!important}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin-bottom:10px}
 .pgb{min-height:48px;padding:0;border-radius:14px;background:#262a33;border:0}.pgb.cur{background:#1f4f8f;color:#fff}
 
@@ -362,6 +362,33 @@ canvas.live.shp{opacity:1}
 .nm{display:flex;align-items:center;gap:8px;font-size:12px;color:#a99bd6}.nm span{flex:1}.nm button:not(.sx){border:0;border-radius:14px;min-height:30px;padding:0 12px;background:#3a2a74;color:#fff}
 .nf{display:block;margin:8px 0}.nf>span{display:block;font-size:13px;color:#cdbdf5;margin-bottom:2px}.nsw{display:flex;align-items:center;gap:10px;min-height:40px}.nsw input{width:20px;height:20px}
 .nst{font-size:13px;padding:8px 10px;border-radius:10px;background:#2a1f52;margin:8px 0}.nst.ok{color:#86efac}.nst.bad{color:#fda4af}.nbody code{background:#2a1f52;padding:2px 6px;border-radius:6px;font-size:12px;user-select:all}
+
+/* ===== شريط الأدوات v52: ثلاث كبسولات عائمة (تنقّل / أدوات / خيارات) ===== */
+#dock{--tb:clamp(34px,calc((100vw - 76px)/9),46px);--g:linear-gradient(135deg,#ff6fb5,#a06bff 55%,#5b9bff);background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;display:flex;flex-direction:column;gap:7px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 0;pointer-events:none}
+#dock>*{pointer-events:auto}
+#dock .srow{background:rgba(22,18,38,.88);border:1px solid #3b3360;border-radius:28px;box-shadow:0 8px 28px rgba(60,20,120,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:4px 8px;-webkit-mask-image:none;mask-image:none}
+#dock .srow>:first-child{margin-inline-start:auto}#dock .srow>:last-child{margin-inline-end:auto}
+#r3{animation:rise .25s ease both}
+#col{display:none}
+#dock .ib svg{width:23px;height:23px;stroke-width:1.75}
+#dock .ib[data-t]{width:var(--tb);height:var(--tb);min-height:var(--tb);border-radius:14px}
+#dock .tl{gap:1px}#dock .tl .vr{margin:0 3px;height:24px}
+#dock .ib[aria-pressed=true]:not([data-t]){background:var(--g);color:#fff;box-shadow:0 4px 14px rgba(160,107,255,.55)}
+#dock .grab{align-self:center;width:64px;height:20px;min-height:20px;margin-top:-3px}
+#dock .grab i{width:34px;height:4px;border-radius:2px;background:#a06bff;opacity:.8}
+#dock #r3 .ib{width:38px;height:38px;min-height:38px}
+#dock #r3 .szb{width:40px}
+#dock #r3 .sw,#dock #r3 input[type=color]{width:26px;min-height:26px;height:26px}
+#menu,#ed.min #menu{top:calc(68px + env(safe-area-inset-top,0px))}
+#dock #r3{overflow:visible;padding:6px 8px;background:rgba(22,18,38,.95)}
+#dock #r3 .chipb{font-size:12.5px;min-height:30px;padding:0 9px;margin-inline:0}
+#opts{flex-wrap:wrap;justify-content:center;gap:4px 3px;width:100%}
+#opts .vr{display:none}
+#opts #dp{order:1}#opts #sizes{order:2}#opts #adj{order:3}#opts #straight{order:4}#opts #smarthi{order:4}#opts #size{order:5;flex:1 0 100px}
+#opts #cgrp{order:9;flex:1 0 100%;justify-content:center;padding:4px 0 2px}
+#opts #cgrp[hidden]{display:none}
+.pp-b{display:flex;gap:8px;align-items:center}
+.pp-dp{width:34px;min-height:34px;height:34px;border-radius:50%;border:0;padding:0;background:#2a2150;color:#d4c2ff;display:grid;place-items:center}.pp-dp svg{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -401,17 +428,18 @@ canvas.live.shp{opacity:1}
 <section id="ed" dir="rtl" hidden>
   <div id="tb">
    <div id="dock">
-    <button class="grab" id="grab" aria-label="طيّ الشريط"><i></i><i></i><i></i></button>
-    <div class="srow" id="r1"><button class="ib" id="col" aria-label="طيّ الشريط"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button class="ib" id="back" aria-label="الدفاتر"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="ib" id="pgs" aria-label="الصفحات"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button><button class="ib" id="eye" aria-label="وضع القراءة" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><span class="sp"></span><button class="ib" id="more2" aria-label="القائمة" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></div>
-    <div class="srow" id="r2"><div id="opts">
-   <button class="ib" id="dp" aria-label="قطّارة اللون" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l5 5M4 20l1-4 9-9 3 3-9 9zM16 4l1.5-1.5a2 2 0 013 3L19 7"/></svg></button><span class="vr"></span>
+    <div class="srow" id="r1"><button class="ib" id="col" aria-label="طيّ الشريط"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button class="ib" id="back" aria-label="الدفاتر"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="ib" id="pgs" aria-label="الصفحات"><svg viewBox="0 0 24 24" aria-hidden="true"><rect style="stroke:none" x="4" y="4" width="6.5" height="6.5" rx="1.6" fill="currentColor" fill-opacity=".16"/><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button><button class="ib" id="eye" aria-label="وضع القراءة" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path style="stroke:none" fill="currentColor" fill-opacity=".16" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button><span class="sp"></span><button class="ib" id="more2" aria-label="القائمة" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
+    <div class="srow" id="r2"><span class="tl"><button class="ib" data-t="hand" aria-label="تمرير" title="تمرير"><svg viewBox="0 0 24 24" aria-hidden="true"><path style="stroke:none" fill="currentColor" fill-opacity=".16" d="M8 13V6.5a1.5 1.5 0 013 0V4.5a1.5 1.5 0 013 0V6a1.5 1.5 0 013 0v3.5a1.5 1.5 0 013 0V14a7 7 0 01-7 7h-1.5a6 6 0 01-5-2.7L4.5 14.5a1.5 1.5 0 012.4-1.8z"/><path d="M8 13V6.5a1.5 1.5 0 013 0V11M11 11V4.5a1.5 1.5 0 013 0V11M14 11V6a1.5 1.5 0 013 0v5M17 9.5a1.5 1.5 0 013 0V14a7 7 0 01-7 7h-1.5a6 6 0 01-5-2.7L4.5 14.5a1.5 1.5 0 012.4-1.8L8 14"/></svg></button><button class="ib" data-t="sel" aria-label="تحديد نص" title="تحديد نص"><svg viewBox="0 0 24 24" aria-hidden="true"><rect style="stroke:none" x="3" y="6" width="18" height="12" rx="2.5" fill="currentColor" fill-opacity=".16"/><rect x="3" y="6" width="18" height="12" rx="2.5" stroke-dasharray="2.5 2.5"/><path d="M10 9h4M12 9v6M10 15h4"/></svg></button><span class="vr"></span><button class="ib" data-t="pen" aria-label="قلم" title="قلم"><svg viewBox="0 0 24 24" aria-hidden="true"><path style="stroke:none" fill="currentColor" fill-opacity=".16" d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19z"/><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19zM14.5 6.5l3 3"/></svg></button><button class="ib" data-t="brush" aria-label="قلم حبر" title="قلم حبر"><svg viewBox="0 0 24 24" aria-hidden="true"><path style="stroke:none" fill="currentColor" fill-opacity=".16" d="M9 3h6l2.5 6.5L12 16 6.5 9.5z"/><path d="M9 3h6l2.5 6.5L12 16 6.5 9.5zM12 16v5"/><circle cx="12" cy="9.5" r="1.2"/></svg></button><button class="ib" data-t="hi" aria-label="تأشير" title="تأشير"><svg viewBox="0 0 24 24" aria-hidden="true"><path style="stroke:none" fill="currentColor" fill-opacity=".16" d="M14.5 4.5l5 5-8 8H8.5l-2-2v-3z"/><path d="M14.5 4.5l5 5-8 8H8.5l-2-2v-3zM12 7l5 5M4 21h8"/></svg></button><button class="ib" data-t="er" aria-label="ممحاة" title="ممحاة"><svg viewBox="0 0 24 24" aria-hidden="true"><path style="stroke:none" fill="currentColor" fill-opacity=".16" d="M3.5 15.5l9-9a2 2 0 013 0l4 4a2 2 0 010 3L13 20H8z"/><path d="M3.5 15.5l9-9a2 2 0 013 0l4 4a2 2 0 010 3L13 20H8zM9 11l6 6M13 20h8"/></svg></button><span class="vr"></span><button class="ib" data-t="shp" aria-label="أشكال" title="أشكال"><svg viewBox="0 0 24 24" aria-hidden="true"><circle style="stroke:none" cx="9" cy="9" r="5.5" fill="currentColor" fill-opacity=".16"/><rect style="stroke:none" x="11" y="11" width="9" height="9" rx="2" fill="currentColor" fill-opacity=".16"/><circle cx="9" cy="9" r="5.5"/><rect x="11" y="11" width="9" height="9" rx="2"/></svg></button><button class="ib" data-t="txt" aria-label="نص" title="نص"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg></button><button class="ib" data-t="stk" aria-label="ملصقات" title="ملصقات"><svg viewBox="0 0 24 24" aria-hidden="true"><path style="stroke:none" fill="currentColor" fill-opacity=".16" d="M4 4h16v10l-6 6H4z"/><path d="M4 4h16v10l-6 6H4zM14 20v-4a2 2 0 012-2h4M8.5 9h.01M15.5 9h.01M8 13c1 1.2 3 1.2 4 0"/></svg></button></span></div>
+    <div class="srow" id="r3"><div id="opts">
+   <button class="ib" id="dp" aria-label="قطّارة اللون" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path style="stroke:none" fill="currentColor" fill-opacity=".16" d="M5 19l1-3.5 8-8 2.5 2.5-8 8z"/><path d="M14 5l5 5M5 19l1-3.5 8-8 2.5 2.5-8 8zM16 4l1.5-1.5a2 2 0 013 3L19 7"/></svg></button><span class="vr"></span>
    <span id="sizes"><button class="ib szb" data-v="2" aria-label="رفيع"><i style="height:2px"></i></button><button class="ib szb" data-v="5" aria-label="متوسط"><i style="height:5px"></i></button><button class="ib szb" data-v="10" aria-label="سميك"><i style="height:9px"></i></button></span><span class="vr"></span>
    <span id="cgrp"><span id="colors"></span><input type="color" id="custom" aria-label="لون آخر" value="#0f766e"></span>
    <button id="straight" class="chipb" aria-pressed="true" hidden>خط مستقيم</button><button id="smarthi" class="chipb" aria-pressed="true" hidden title="يثبّت التأشير على الكلمات التي تمرّ عليها">تأشير ذكي</button><span class="vr"></span>
    <button class="ib" id="adj" aria-label="السمك بدقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg></button><input type="range" id="size" min="1" max="20" value="4" aria-label="السمك" hidden>
-  </div><span class="vr"></span><span class="tl"><button class="ib" data-t="hand" aria-label="تمرير" title="تمرير"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button><span class="vr"></span><button class="ib" data-t="pen" aria-label="قلم" title="قلم"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l.8-3.6L16 5.2a2.1 2.1 0 013 3L7.6 19.2zM14 7.2l2.8 2.8"/></svg></button><button class="ib" data-t="brush" aria-label="قلم حبر" title="قلم حبر"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5 7-5 11-5-11z"/><circle cx="12" cy="11" r="1.2"/><path d="M12 12v9"/></svg></button><button class="ib" data-t="hi" aria-label="تأشير" title="تأشير"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l5 5-8 8-5-5zM7 12l-1.5 5.5L6 19l5.5-1.5M14 21h7"/></svg></button><button class="ib" data-t="er" aria-label="ممحاة" title="ممحاة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20h12M5.5 14.5l8-8a2 2 0 012.8 0l3.2 3.2a2 2 0 010 2.8L13 19.5H8.2l-2.7-2.7a2 2 0 010-2.3zM10 9.5l5 5"/></svg></button><span class="vr"></span><button class="ib" data-t="shp" aria-label="أشكال" title="أشكال"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="2"/><circle cx="16" cy="16" r="5"/></svg></button><button class="ib" data-t="txt" aria-label="نص" title="نص"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button><button class="ib" data-t="stk" aria-label="ملصقات" title="ملصقات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 109 9 9 9 0 01-9-9zM8.5 14c1 1.6 2.4 2.3 3.5 2.3s2.5-.7 3.5-2.3M9 10h.01M15 10h.01"/></svg></button><span class="vr"></span><button class="ib" data-t="sel" aria-label="تحديد نص" title="تحديد نص"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M9 9h6M12 9v7"/></svg></button></span><span class="vr"></span></div>
+  </div></div>
+    <button class="grab" id="grab" aria-label="طيّ الشريط"><i></i></button>
    </div>
-  <div id="stkbar" class="pill" hidden><div id="cats"></div><div id="items"></div></div>
+<div id="stkbar" class="pill" hidden><div id="cats"></div><div id="items"></div></div>
   <div id="shpbar" class="pill" hidden><button class="ib shb" data-sh="line" aria-label="خط"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5"/></svg></button><button class="ib shb" data-sh="arr" aria-label="سهم"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M10 5h9v9"/></svg></button><button class="ib shb" data-sh="rect" aria-label="مستطيل"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2"/></svg></button><button class="ib shb" data-sh="ell" aria-label="دائرة"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="6.5"/></svg></button></div>
   <div id="txtbar" class="pill" hidden role="toolbar" aria-label="تنسيق النص">
    <span id="tcols"></span><input type="color" id="tcustom" aria-label="لون آخر" value="#0f766e"><span class="vr"></span>
@@ -1142,7 +1170,7 @@ function tools(){const base=tool==='dp'?prevTool:tool,dr=base==='pen'||base==='b
  [...$('colors').children].forEach(e=>e.setAttribute('aria-pressed',e.dataset.c===color));
  document.querySelectorAll('.szb').forEach(e=>e.setAttribute('aria-pressed',e.dataset.v===$('size').value));
  $('dp').setAttribute('aria-pressed',tool==='dp');$('straight').hidden=base!=='hi';$('smarthi').hidden=base!=='hi';
- $('opts').hidden=!(dr||base==='er'||base==='stk');$('cgrp').hidden=$('dp').hidden=!dr;$('stkbar').hidden=base!=='stk';$('shpbar').hidden=base!=='shp';if(base!=='txt'&&te)commitText();if(base!=='stk'&&ske)endStk();$('sizes').hidden=$('adj').hidden=base==='txt';if(base==='txt')$('size').hidden=true;document.querySelectorAll('.shb').forEach(e=>e.setAttribute('aria-pressed',e.dataset.sh===shp));mode()}
+ $('opts').hidden=!((dr&&base!=='pen'&&base!=='brush')||base==='er'||base==='stk');$('r3').style.display=$('opts').hidden?'none':'';$('cgrp').hidden=$('dp').hidden=!dr;$('stkbar').hidden=base!=='stk';$('shpbar').hidden=base!=='shp';if(base!=='txt'&&te)commitText();if(base!=='stk'&&ske)endStk();$('sizes').hidden=$('adj').hidden=base==='txt';if(base==='txt')$('size').hidden=true;document.querySelectorAll('.shb').forEach(e=>e.setAttribute('aria-pressed',e.dataset.sh===shp));mode()}
 let toolBefore='hand';
 document.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{if((e.dataset.t==='txt'||e.dataset.t==='stk')&&tool!==e.dataset.t)toolBefore=tool==='dp'?prevTool:tool;if(e.dataset.t==='sel'&&tool!=='sel')before=tool;tool=e.dataset.t;if(tool==='pen'||tool==='brush'||tool==='shp'||tool==='txt')color=penColor;if(tool==='hi'||tool==='sel')color=hiColor;tools();if(tool==='stk'&&!stk)$('hint').textContent='اختر ملصقًا ثم اضغط على الصفحة';else if(tool==='txt')$('hint').textContent='اضغط على الصفحة لإضافة نص. اسحبه من المقبض العلوي حتى إلى صفحة أخرى، واضغط في أي مكان لتثبيته';else if(tool==='shp')$('hint').textContent='اسحب على الصفحة لرسم الشكل'});
 document.querySelectorAll('.szb').forEach(e=>e.onclick=()=>{$('size').value=e.dataset.v;tools()});
@@ -1412,13 +1440,13 @@ let panel=null,owner=null;
 const hexOf=()=>tool==='hi'?hiColor:penColor;
 function build(){
  panel=el('div','ppanel');panel.id='penpanel';panel.hidden=true;panel.setAttribute('role','dialog');
- panel.innerHTML='<div class="pp-h"><span id="ppt"></span><button class="pp-x" aria-label="إغلاق">✕</button></div>'
+ panel.innerHTML='<div class="pp-h"><span id="ppt"></span><span class="pp-b"><button class="pp-dp" id="ppdp" aria-label="قطّارة اللون">'+'<svg viewBox="0 0 24 24" aria-hidden="true"><path style="stroke:none" fill="currentColor" fill-opacity=".16" d="M5 19l1-3.5 8-8 2.5 2.5-8 8z"/><path d="M14 5l5 5M5 19l1-3.5 8-8 2.5 2.5-8 8zM16 4l1.5-1.5a2 2 0 013 3L19 7"/></svg></button><button class="pp-x" aria-label="إغلاق">✕</button></span></div>'
   +'<div class="pp-prev"><svg viewBox="0 0 280 64" preserveAspectRatio="none" aria-hidden="true"><path id="ppv" d="M14 44C46 6 72 6 100 34S168 58 204 24S250 14 268 30"/></svg></div>'
   +'<label class="pp-row"><span>الحجم</span><input type="range" id="psize" min="1" max="20" step="1" aria-label="الحجم"><output id="psizev"></output></label>'
   +'<div class="pp-row col"><span>اللون</span><div class="pp-cols" id="pcols"></div></div>'
   +'<label class="pp-row"><span>عمق اللون</span><input type="range" id="pdepth" min="10" max="100" step="1" aria-label="عمق اللون"><output id="pdepthv"></output></label>';
  document.body.append(panel);
- panel.querySelector('.pp-x').onclick=close;
+ panel.querySelector('.pp-x').onclick=close;panel.querySelector('#ppdp').onclick=()=>{close();$('dp').click()};
  const sz=panel.querySelector('#psize'),dp=panel.querySelector('#pdepth');
  sz.oninput=()=>{$('size').value=sz.value;tools();sync()};
  dp.oninput=()=>{depth[tool]=dp.value/100;sync()};
@@ -1466,7 +1494,7 @@ window.TMpen={close};
 <script>
 // ===== التحقق من التحديث: دوامة الكريستال السكري =====
 (()=>{
-const APP_VER=51;                 // يجب أن يطابق رقم الإصدار في sw.js وversion.json
+const APP_VER=52;                 // يجب أن يطابق رقم الإصدار في sw.js وversion.json
 const UPDATE_REPO='';             // يُملأ تلقائياً أثناء بناء الـ APK على GitHub Actions (اسم-الحساب/اسم-المستودع). لا تكتبه يدوياً
 const box=$('upd'),vs=box.querySelector('.vs'),ob=box.querySelector('.ob'),of=box.querySelector('.of'),lab=$('updl'),labT=lab.querySelector('span'),dot=lab.querySelector('i');
 let busy=false,raf=0,t0=0,snap=false,snapP=0,lt=0;
