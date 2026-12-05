@@ -685,14 +685,14 @@ function bind(cv,el){
   // the first time a stylus touches, fingers switch to scrolling
   if(e.pointerType==='pen'&&!seenPen){seenPen=true;$('penOnly').setAttribute('aria-pressed',true);mode()}
   const finger=e.pointerType==='touch';tap=null;if(!ro&&!te&&(tool==='hand'||(finger&&on('penOnly')&&tool!=='txt'&&tool!=='stk'&&tool!=='dp')))tap={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,sc:$('view').scrollTop,el,cv};
-  if(tool==='txt'){if(s||mv)return;const[x,y]=pt(e,cv),pi=sheets().indexOf(el),p=b.pages[pi],was=!!te;commitText();i=pi;const hit=[...p.s].reverse().find(k=>k.t==='txt'&&inBox(k,x,y));
-   if(hit)startText(el,p,hit,false);else if(!was)startText(el,p,{t:'txt',v:2,c:color,x,y,z:tstyle.z,s:'',f:tstyle.f,b:tstyle.b,u:tstyle.u,i:tstyle.i},true);return}
+  if(tool==='txt'){if(s||mv)return;const[x,y]=pt(e,cv),pi=sheets().indexOf(el),p=b.pages[pi],was=!!te,pb=te?te.back:null;commitText(false,true);i=pi;const hit=[...p.s].reverse().find(k=>k.t==='txt'&&inBox(k,x,y));
+   if(hit){backTool=pb;startText(el,p,hit,false)}else if(was)leaveTool('txt',pb);else startText(el,p,{t:'txt',v:2,c:color,x,y,z:tstyle.z,s:'',f:tstyle.f,b:tstyle.b,u:tstyle.u,i:tstyle.i},true);return}
    if(tool==='hand'&&e.pointerType!=='mouse')return;
   if(tool==='hand'||(finger&&on('penOnly'))){if(pan||s)return;cv.setPointerCapture(e.pointerId);pan={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,vx:0,vy:0};return}
   if(tool==='stk'||tool==='dp'){if(s)return;cv.setPointerCapture(e.pointerId);i=sheets().indexOf(el);const p=page(),[x,y]=pt(e,cv);if(tool==='dp'){dropAt(p,x,y);return}
    const hit=[...p.s].reverse().find(q=>q.t==='stk'&&hitStk(q,x,y));
    if(hit){startStk(el,p,hit);return}
-   if(ske){endStk();if(tool!=='stk')return}
+   if(ske){const bk=ske.back;endStk();if(!bk)leaveTool('stk');return}
    if(!stk){$('hint').textContent='اختر ملصقًا من القائمة أولًا';return}
    const k={t:'stk',...stk,x,y,w:+$('size').value*40*(stk.i?1.3:1)};p.s.push(k);redos.set(p,[]);buttons();startStk(el,p,k);return}
   if(s)return;cv.setPointerCapture(e.pointerId);i=sheets().indexOf(el);const z=+$('size').value;s={id:e.pointerId,el,page:page(),t:tool==='brush'?'pen':tool,...(tool==='brush'?{b:1}:{}),...(tool==='shp'?{sh:shp}:{}),...((tool==='pen'||tool==='brush'||tool==='hi')&&depth[tool]!==(tool==='hi'?.35:1)?{a:depth[tool]}:{}),c:color,w:tool==='shp'?z*1.2:tool==='pen'?z:tool==='brush'?z*1.5:tool==='hi'?z*8:z*10,p:[pt(e,cv)],done:0};
@@ -911,7 +911,7 @@ function stkBtn(o,big,gal){const x=el('button','si'+(o.e||o.i?'':' lb')+(big?' b
  if(gal&&selMode){x.classList.toggle('sel',pick2.has(rk(o)));x.setAttribute('aria-pressed',pick2.has(rk(o)))}
  else x.setAttribute('aria-pressed',!!stk&&rk(stk)===rk(o));
  x.onclick=()=>{if(gal&&selMode){const k=rk(o);if(pick2.has(k))pick2.delete(k);else pick2.set(k,refOf(o));x.classList.toggle('sel',pick2.has(k));x.setAttribute('aria-pressed',pick2.has(k));gal.bar();return}
-  stk=o.i?{i:o.i,ar:o.ar}:o;if(gal){closeSheet();if(tool!=='stk'){tool='stk';tools()}$('hint').textContent='اضغط على الصفحة لوضع الملصق'}else $('hint').textContent='';stkUI()};
+  stk=o.i?{i:o.i,ar:o.ar}:o;if(gal){closeSheet();if(tool!=='stk'){toolBefore=tool==='dp'?prevTool:tool;tool='stk';tools()}$('hint').textContent='اضغط على الصفحة لوضع الملصق'}else $('hint').textContent='';stkUI()};
  return x}
 function stkUI(){const C=$('cats'),I=$('items');C.textContent=I.textContent='';
  const mk=(label,key,cls)=>{const x=el('button',cls);x.textContent=label;x.setAttribute('aria-pressed',key===cat);x.onclick=()=>{cat=key;stkUI()};C.append(x)};
@@ -1040,7 +1040,8 @@ function tools(){const base=tool==='dp'?prevTool:tool,dr=base==='pen'||base==='b
  document.querySelectorAll('.szb').forEach(e=>e.setAttribute('aria-pressed',e.dataset.v===$('size').value));
  $('dp').setAttribute('aria-pressed',tool==='dp');$('straight').hidden=base!=='hi';
  $('opts').hidden=!(dr||base==='er'||base==='stk');$('cgrp').hidden=$('dp').hidden=!dr;$('stkbar').hidden=base!=='stk';$('shpbar').hidden=base!=='shp';if(base!=='txt'&&te)commitText();if(base!=='stk'&&ske)endStk();$('sizes').hidden=$('adj').hidden=base==='txt';if(base==='txt')$('size').hidden=true;document.querySelectorAll('.shb').forEach(e=>e.setAttribute('aria-pressed',e.dataset.sh===shp));mode()}
-document.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{if(e.dataset.t==='sel'&&tool!=='sel')before=tool;tool=e.dataset.t;if(tool==='pen'||tool==='brush'||tool==='shp'||tool==='txt')color=penColor;if(tool==='hi'||tool==='sel')color=hiColor;tools();if(tool==='stk'&&!stk)$('hint').textContent='اختر ملصقًا ثم اضغط على الصفحة';else if(tool==='txt')$('hint').textContent='اضغط على الصفحة لإضافة نص، أو على نص موجود لتعديله وتحريكه';else if(tool==='shp')$('hint').textContent='اسحب على الصفحة لرسم الشكل'});
+let toolBefore='hand';
+document.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{if((e.dataset.t==='txt'||e.dataset.t==='stk')&&tool!==e.dataset.t)toolBefore=tool==='dp'?prevTool:tool;if(e.dataset.t==='sel'&&tool!=='sel')before=tool;tool=e.dataset.t;if(tool==='pen'||tool==='brush'||tool==='shp'||tool==='txt')color=penColor;if(tool==='hi'||tool==='sel')color=hiColor;tools();if(tool==='stk'&&!stk)$('hint').textContent='اختر ملصقًا ثم اضغط على الصفحة';else if(tool==='txt')$('hint').textContent='اضغط على الصفحة لإضافة نص. اسحبه من المقبض العلوي حتى إلى صفحة أخرى، واضغط في أي مكان لتثبيته';else if(tool==='shp')$('hint').textContent='اسحب على الصفحة لرسم الشكل'});
 document.querySelectorAll('.szb').forEach(e=>e.onclick=()=>{$('size').value=e.dataset.v;tools()});
 $('size').oninput=tools;$('adj').onclick=()=>{$('size').hidden=!$('size').hidden};
 $('dp').onclick=()=>{if(tool==='dp')tool=prevTool;else{prevTool=tool;tool='dp'}tools();if(tool==='dp')$('hint').textContent='اضغط على الصفحة لأخذ لون منها'};
@@ -1123,29 +1124,55 @@ function startText(sh0,p,k,isNew){commitText();
  $('hint').textContent='';te={k,p,el:sh0,isNew,frame,ta,mi,grow,back:backTool};backTool=null;$('view').style.paddingBottom='70vh';sh0.append(frame);layoutText();$('txtbar').hidden=false;refreshBar();placeBar();paint(sh0);
  setTimeout(reveal,80);setTimeout(reveal,500);
  ta.oninput=()=>{k.s=ta.value;mi.textContent=ta.value+'​'};
- // التحريك والتحجيم
- let d=null;const r=()=>sh0.clientWidth/W;
- frame.onpointerdown=e=>{const t=e.target,c=t.dataset&&t.dataset.c;if(t===ta)return;e.preventDefault();const g=grow.getBoundingClientRect();
-  d={id:e.pointerId,c,sx:e.clientX,sy:e.clientY,x:k.x,y:k.y,z:k.z,w:g.width,h:g.height};frame.setPointerCapture(e.pointerId)};
- frame.onpointermove=e=>{if(!d||pz||e.pointerId!==d.id)return;const dx=e.clientX-d.sx,dy=e.clientY-d.sy,q=r();
-  if(!d.c){k.x=Math.max(0,Math.min(W-40,Math.round(d.x+dx/q)));k.y=Math.max(0,Math.min(H-40,Math.round(d.y+dy/q)))}
-  else{const hx=d.c.includes('e')?1:-1,hy=d.c.includes('s')?1:-1,f=Math.max(.15,1+((hx*dx)/d.w+(hy*dy)/d.h)/2),z=Math.max(9,Math.min(360,Math.round(d.z*f))),g=z/d.z;
-   k.z=z;if(hx<0)k.x=Math.round(d.x+d.w/q*(1-g));if(hy<0)k.y=Math.round(d.y+d.h/q*(1-g));tstyle.z=z;refreshBar()}
-  layoutText()};
- frame.onpointerup=frame.onpointercancel=e=>{if(d&&e.pointerId===d.id){d=null;ta.focus()}};
+ // التحريك (حتى إلى صفحة أخرى) والتحجيم
+ let d=null,stopAuto=null;const V=$('view'),r=()=>te.el.clientWidth/W;
+ const adopt=tgt=>{const ni=sheets().indexOf(tgt),np=b.pages[ni];if(ni<0||!np)return;
+  if(!te.isNew){const n=te.p.s.indexOf(k);if(n>=0)te.p.s.splice(n,1);redos.set(te.p,[]);te.isNew=true}
+  te.p=np;te.el=tgt;i=ni;tgt.append(frame);buttons()};
+ const moveT=()=>{const tg=sheetAt(d.px,d.py,te.el);if(tg!==te.el)adopt(tg);const R=te.el.getBoundingClientRect(),q=R.width/W;
+  k.x=Math.max(0,Math.min(W-40,Math.round((d.px+d.ox-R.left)/q)));k.y=Math.max(0,Math.min(H-40,Math.round((d.py+d.oy-R.top)/q)));layoutText()};
+ const stop=()=>{d=null;if(stopAuto)stopAuto();stopAuto=null;V.removeEventListener('pointermove',mv);V.removeEventListener('pointerup',up);V.removeEventListener('pointercancel',up)};
+ te.stop=stop;
+ frame.onpointerdown=e=>{const t=e.target,c=t.dataset&&t.dataset.c;if(t===ta)return;e.preventDefault();if(d)stop();const g=grow.getBoundingClientRect(),R=te.el.getBoundingClientRect(),q=R.width/W;
+  d={id:e.pointerId,c,sx:e.clientX,sy:e.clientY,px:e.clientX,py:e.clientY,x:k.x,y:k.y,z:k.z,w:g.width,h:g.height,ox:R.left+k.x*q-e.clientX,oy:R.top+k.y*q-e.clientY,moved:false};
+  try{V.setPointerCapture(e.pointerId)}catch(_){try{frame.setPointerCapture(e.pointerId)}catch(_){}}
+  V.addEventListener('pointermove',mv);V.addEventListener('pointerup',up);V.addEventListener('pointercancel',up)};
+ function mv(e){if(!d||pz||e.pointerId!==d.id)return;const dx=e.clientX-d.sx,dy=e.clientY-d.sy,q=r();d.px=e.clientX;d.py=e.clientY;
+  if(!d.c){if(!d.moved&&Math.hypot(dx,dy)<4)return;d.moved=true;
+   if(!stopAuto)stopAuto=autoScroll(()=>d&&d.moved&&!d.c?[d.px,d.py]:null,()=>{if(d&&!d.c)moveT()});
+   moveT();return}
+  const hx=d.c.includes('e')?1:-1,hy=d.c.includes('s')?1:-1,f=Math.max(.15,1+((hx*dx)/d.w+(hy*dy)/d.h)/2),z=Math.max(9,Math.min(360,Math.round(d.z*f))),g=z/d.z;
+  k.z=z;if(hx<0)k.x=Math.round(d.x+d.w/q*(1-g));if(hy<0)k.y=Math.round(d.y+d.h/q*(1-g));tstyle.z=z;refreshBar();layoutText()}
+ function up(e){if(!d||e.pointerId!==d.id)return;const id=d.id;stop();try{V.releasePointerCapture(id)}catch(_){}ta.focus()}
  // الكتابة تبدأ بعد انتهاء اللمس حتى لا يسحب المتصفح التركيز
  document.addEventListener('click',()=>{te&&te.ta.focus()},{once:true,capture:true});setTimeout(()=>te&&te.ta===ta&&document.activeElement!==ta&&ta.focus(),60)}
-function commitText(){if(!te)return;const te0=te,{k,p,el:sh0,isNew,frame}=te;te=null;frame.remove();$('view').style.paddingBottom='';$('txtbar').hidden=true;$('tfonts').hidden=true;$('tfont').setAttribute('aria-expanded',false);
+function commitText(leave,keep){if(!te)return;const te0=te,{k,p,el:sh0,isNew,frame}=te;te0.stop&&te0.stop();te=null;frame.remove();$('view').style.paddingBottom='';$('txtbar').hidden=true;$('tfonts').hidden=true;$('tfont').setAttribute('aria-expanded',false);
  k.s=k.s.replace(/\s+$/,'');const has=k.s.trim().length>0;
  if(isNew){if(has){p.s.push(k);redos.set(p,[])}}else if(!has){const n=p.s.indexOf(k);if(n>=0)p.s.splice(n,1);redos.set(p,[])}
- paint(sh0);if(b)buttons();store();if(te0.back&&tool==='txt'){tool=te0.back;color=tool==='hi'?hiColor:penColor;tools()}}
+ paint(sh0);if(b)buttons();store();if(!keep&&tool==='txt'){if(te0.back){tool=te0.back;color=tool==='hi'?hiColor:penColor;tools()}else if(leave)leaveTool('txt')}}
 $('txtbar').addEventListener('mousedown',e=>{if(!/INPUT|SELECT/.test(e.target.tagName))e.preventDefault()});
 $('tbold').onclick=()=>te&&setT({b:te.k.b?0:1});$('titl').onclick=()=>te&&setT({i:te.k.i?0:1});$('tund').onclick=()=>te&&setT({u:te.k.u?0:1});
 const bump=d=>{if(te)setT({z:Math.max(9,Math.min(360,(pt2(te.k.z)+d)*3))})};$('tdec').onclick=()=>bump(-1);$('tinc').onclick=()=>bump(1);
 $('tsize').onchange=e=>{const v=parseFloat(e.target.value);if(te&&v>0)setT({z:Math.max(9,Math.min(360,Math.round(v*3)))});else refreshBar();te&&te.ta.focus()};
 $('tcustom').oninput=e=>setT({c:e.target.value});
 $('tfont').onclick=()=>{const o=$('tfonts').hidden;$('tfonts').hidden=!o;$('tfont').setAttribute('aria-expanded',o);placeBar()};
-$('tdel').onclick=()=>{if(!te)return;te.k.s='';commitText()};$('tok').onclick=commitText;
+$('tdel').onclick=()=>{if(!te)return;te.k.s='';commitText(true)};$('tok').onclick=()=>commitText(true);
+
+// ===== مساعدات نقل النص والملصق بين الصفحات =====
+// الصفحة التي تحت الإصبع (وإن كان بين صفحتين تبقى الحالية)
+function sheetAt(cx,cy,cur){const L=sheets();for(const e of L){const r=e.getBoundingClientRect();if(cy>=r.top&&cy<=r.bottom)return e}return cur}
+// تمرير تلقائي عند سحب العنصر قرب أعلى أو أسفل الشاشة؛ get() تعيد [x,y] أو null
+function autoScroll(get,after){let raf=0,on=true;const v=$('view');
+ const tick=()=>{if(!on)return;const p=get();if(p){const vr=v.getBoundingClientRect(),vb=Math.min(vr.bottom,window.visualViewport?visualViewport.offsetTop+visualViewport.height:innerHeight),top=vr.top+200,bot=vb-120,y=p[1];let dy=0;
+  if(y<top)dy=-Math.min(14,(top-y)/8+2);else if(y>bot)dy=Math.min(14,(y-bot)/8+2);
+  if(dy){const b0=v.scrollTop;v.scrollTop+=dy;if(v.scrollTop!==b0)after()}}
+  raf=requestAnimationFrame(tick)};
+ raf=requestAnimationFrame(tick);return()=>{on=false;cancelAnimationFrame(raf)}}
+// الخروج من وضع النص/الملصق إلى الأداة السابقة
+function leaveTool(from,back){if(tool!==from)return;let t=back||toolBefore;if(!t||t==='txt'||t==='stk'||t==='dp'||t==='sel')t='hand';tool=t;color=t==='hi'?hiColor:penColor;tools()}
+// الضغط على الخلفية (خارج الصفحات) يثبّت النص أو الملصق ويخرج من وضعه
+$('view').addEventListener('pointerdown',e=>{if(e.target.closest('.sheet'))return;
+ if(te){const bk=te.back;commitText(false,true);leaveTool('txt',bk)}else if(ske){const bk=ske.back;endStk();if(!bk)leaveTool('stk')}});
 // ===== تحريك الملصقات وتغيير حجمها: اسحب الملصق للتحريك، الدوائر في الزوايا أو الشريط للحجم =====
 const clampN=(v,a,z)=>Math.max(a,Math.min(z,v)),SKMIN=24,SKMAX=900;let skRaf=0;
 function layoutStk(){if(!ske)return;const{k,el:sh0,frame}=ske,r=sh0.clientWidth/W,[a,c]=stkHalf(k),st=frame.style;
@@ -1156,18 +1183,27 @@ function skReveal(){if(!ske)return;const v=$('view'),vr=v.getBoundingClientRect(
  if(br.top<top)v.scrollTop-=top-br.top;else if(br.bottom>bot)v.scrollTop+=Math.min(br.bottom-bot,br.top-top)}
 function startStk(sh0,p,k){const keep=ske?ske.back:null;endStk(false);
  const frame=el('div','skf');['nw','ne','sw','se','rot'].forEach(c=>{const d=el('span','skd c'+c);d.dataset.c=c;frame.append(d)});
- sh0.append(frame);ske={k,p,el:sh0,frame,back:backTool||keep};backTool=null;$('hint').textContent='اسحب الملصق لتحريكه، الدوائر للحجم، والدائرة العلوية للتدوير';$('skbar').hidden=false;$('ed').classList.add('stksel');layoutStk();skReveal();
- let d=null;
- frame.onpointerdown=e=>{if(pz)return;e.preventDefault();e.stopPropagation();const q=sh0.getBoundingClientRect(),r=q.width/W,cx=q.left+k.x*r,cy=q.top+k.y*r;
-  d={id:e.pointerId,a0:Math.atan2(e.clientY-cy,e.clientX-cx),r0:k.r||0,c:e.target.dataset&&e.target.dataset.c,sx:e.clientX,sy:e.clientY,x:k.x,y:k.y,w:k.w,r,cx,cy,d0:Math.max(10,Math.hypot(e.clientX-cx,e.clientY-cy))};frame.setPointerCapture(e.pointerId)};
- frame.onpointermove=e=>{if(!d||pz||e.pointerId!==d.id)return;
-  if(d.c==='rot'){let r=d.r0+Math.atan2(e.clientY-d.cy,e.clientX-d.cx)-d.a0;r=Math.atan2(Math.sin(r),Math.cos(r));const q=Math.PI/4,n=Math.round(r/q);if(Math.abs(r-n*q)<.05)r=n*q;k.r=Math.round(r*1000)/1000||0;if(!k.r)delete k.r}
-  else if(!d.c){k.x=clampN(Math.round(d.x+(e.clientX-d.sx)/d.r),0,W);k.y=clampN(Math.round(d.y+(e.clientY-d.sy)/d.r),0,H)}
-  else k.w=clampN(Math.round(d.w*Math.hypot(e.clientX-d.cx,e.clientY-d.cy)/d.d0),SKMIN,SKMAX);
-  skDirty()};
- frame.onpointerup=frame.onpointercancel=e=>{if(d&&e.pointerId===d.id){d=null;store()}};
+ sh0.append(frame);ske={k,p,el:sh0,frame,back:backTool||keep};backTool=null;$('hint').textContent='اسحب الملصق لتحريكه (حتى إلى صفحة أخرى)، الدوائر للحجم، والدائرة العلوية للتدوير';$('skbar').hidden=false;$('ed').classList.add('stksel');layoutStk();skReveal();
+ let d=null,stopAuto=null;const V=$('view');
+ const adoptS=tgt=>{const ni=sheets().indexOf(tgt),np=b.pages[ni];if(ni<0||!np)return;const old=ske.el,op=ske.p,n=op.s.indexOf(k);
+  if(n>=0)op.s.splice(n,1);np.s.push(k);redos.set(op,[]);redos.set(np,[]);ske.p=np;ske.el=tgt;i=ni;tgt.append(frame);paint(old);paint(tgt);buttons()};
+ const moveS=()=>{const tg=sheetAt(d.px,d.py,ske.el);if(tg!==ske.el)adoptS(tg);const R=ske.el.getBoundingClientRect(),q=R.width/W;
+  k.x=clampN(Math.round((d.px+d.ox-R.left)/q),0,W);k.y=clampN(Math.round((d.py+d.oy-R.top)/q),0,H);skDirty()};
+ const stop=()=>{d=null;if(stopAuto)stopAuto();stopAuto=null;V.removeEventListener('pointermove',mv);V.removeEventListener('pointerup',up);V.removeEventListener('pointercancel',up)};
+ ske.stop=stop;
+ frame.onpointerdown=e=>{if(pz)return;e.preventDefault();e.stopPropagation();if(d)stop();const q=ske.el.getBoundingClientRect(),r=q.width/W,cx=q.left+k.x*r,cy=q.top+k.y*r;
+  d={id:e.pointerId,a0:Math.atan2(e.clientY-cy,e.clientX-cx),r0:k.r||0,c:e.target.dataset&&e.target.dataset.c,sx:e.clientX,sy:e.clientY,px:e.clientX,py:e.clientY,x:k.x,y:k.y,w:k.w,r,cx,cy,ox:cx-e.clientX,oy:cy-e.clientY,moved:false,d0:Math.max(10,Math.hypot(e.clientX-cx,e.clientY-cy))};
+  try{V.setPointerCapture(e.pointerId)}catch(_){try{frame.setPointerCapture(e.pointerId)}catch(_){}}
+  V.addEventListener('pointermove',mv);V.addEventListener('pointerup',up);V.addEventListener('pointercancel',up)};
+ function mv(e){if(!d||pz||e.pointerId!==d.id)return;d.px=e.clientX;d.py=e.clientY;
+  if(d.c==='rot'){let r=d.r0+Math.atan2(e.clientY-d.cy,e.clientX-d.cx)-d.a0;r=Math.atan2(Math.sin(r),Math.cos(r));const q=Math.PI/4,n=Math.round(r/q);if(Math.abs(r-n*q)<.05)r=n*q;k.r=Math.round(r*1000)/1000||0;if(!k.r)delete k.r;skDirty()}
+  else if(!d.c){if(!d.moved&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<4)return;d.moved=true;
+   if(!stopAuto)stopAuto=autoScroll(()=>d&&d.moved&&!d.c?[d.px,d.py]:null,()=>{if(d&&!d.c)moveS()});
+   moveS()}
+  else{k.w=clampN(Math.round(d.w*Math.hypot(e.clientX-d.cx,e.clientY-d.cy)/d.d0),SKMIN,SKMAX);skDirty()}}
+ function up(e){if(!d||e.pointerId!==d.id)return;const id=d.id;stop();try{V.releasePointerCapture(id)}catch(_){}store()}
  paint(sh0)}
-function endStk(restore=true){if(!ske)return;const{el:sh0,frame,back}=ske;ske=null;frame.remove();$('skbar').hidden=true;$('ed').classList.remove('stksel');if($('hint').textContent.startsWith('اسحب الملصق'))$('hint').textContent='';
+function endStk(restore=true){if(!ske)return;const{el:sh0,frame,back,stop}=ske;if(stop)stop();ske=null;frame.remove();$('skbar').hidden=true;$('ed').classList.remove('stksel');if($('hint').textContent.startsWith('اسحب الملصق'))$('hint').textContent='';
  if(b){paint(sh0);store()}if(restore&&back&&tool==='stk'){tool=back;color=tool==='hi'?hiColor:penColor;tools()}}
 const skSize=f=>{if(!ske)return;ske.k.w=clampN(Math.round(ske.k.w*f),SKMIN,SKMAX);skDirty();store()};
 $('skinc').onclick=()=>skSize(1.15);$('skdec').onclick=()=>skSize(1/1.15);
@@ -1327,7 +1363,7 @@ window.TMpen={close};
 <script>
 // ===== التحقق من التحديث: دوامة الكريستال السكري =====
 (()=>{
-const APP_VER=44;                 // يجب أن يطابق رقم الإصدار في sw.js وversion.json
+const APP_VER=45;                 // يجب أن يطابق رقم الإصدار في sw.js وversion.json
 const UPDATE_REPO='';             // يُملأ تلقائياً أثناء بناء الـ APK على GitHub Actions (اسم-الحساب/اسم-المستودع). لا تكتبه يدوياً
 const box=$('upd'),vs=box.querySelector('.vs'),ob=box.querySelector('.ob'),of=box.querySelector('.of'),lab=$('updl'),labT=lab.querySelector('span'),dot=lab.querySelector('i');
 let busy=false,raf=0,t0=0,snap=false,snapP=0,lt=0;
