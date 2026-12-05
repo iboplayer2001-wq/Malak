@@ -272,3 +272,34 @@ if repo:
             print('update repo set in', f, '->', repo, '(changed)' if t != t2 else '(NOT FOUND)')
 else:
     print('WARNING: GITHUB_REPOSITORY not set, update button will not know the repo')
+
+
+# ---- Notifications: white status-bar icon (ic_stat_tm) + permission for Android 13+ ----
+# Failures here must never break the APK build, so everything is guarded.
+try:
+    def bell_icon(n):
+        k = 8
+        S = n * k
+        im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        c = (255, 255, 255, 255)
+        u = S / 24.0
+        # body: dome + flared skirt
+        d.pieslice((6 * u, 4 * u, 18 * u, 16 * u), 180, 360, fill=c)
+        d.polygon([(6 * u, 10 * u), (18 * u, 10 * u), (18 * u, 16.5 * u), (20 * u, 19 * u), (4 * u, 19 * u), (6 * u, 16.5 * u)], fill=c)
+        d.ellipse((10 * u, 18.2 * u, 14 * u, 22.2 * u), fill=c)  # clapper
+        d.ellipse((11 * u, 2.2 * u, 13 * u, 4.4 * u), fill=c)    # top knob
+        return im.resize((n, n), Image.LANCZOS)
+    for d_, s_ in {'mdpi': 24, 'hdpi': 36, 'xhdpi': 48, 'xxhdpi': 72, 'xxxhdpi': 96}.items():
+        p = f'{res}/drawable-{d_}'
+        os.makedirs(p, exist_ok=True)
+        bell_icon(s_).save(f'{p}/ic_stat_tm.png')
+    mf = 'android/app/src/main/AndroidManifest.xml'
+    if os.path.exists(mf):
+        m = open(mf, encoding='utf-8').read()
+        if 'POST_NOTIFICATIONS' not in m:
+            m = m.replace('</manifest>', '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>')
+            open(mf, 'w', encoding='utf-8').write(m)
+        print('notification icon + permission ok')
+except Exception as e:
+    print('WARNING: notification assets skipped:', e)

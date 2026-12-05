@@ -30,7 +30,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 canvas.live{pointer-events:none;opacity:.35}
 .scroll canvas{touch-action:pan-x pan-y}.select canvas{pointer-events:none}
 .pickbox{position:absolute;background:rgba(90,151,255,.3);pointer-events:none;border-radius:3px;transition:left .09s ease-out,width .09s ease-out,top .09s ease-out,height .09s ease-out}
-.grip{position:absolute;width:36px;height:36px;margin-left:-18px;touch-action:none;z-index:2;transition:left .09s ease-out,top .09s ease-out}.grip.drag{transition:none}.grip::after{content:"";position:absolute;left:7px;top:2px;width:22px;height:22px;border-radius:50%;background:#5a97ff;border:3px solid #fff;box-sizing:border-box}
+.grip{position:absolute;width:36px;height:36px;margin-left:-18px;touch-action:none;z-index:2;transition:left .09s ease-out,top .09s ease-out}.grip.drag{transition:none}#loupe{position:fixed;width:112px;height:112px;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 22px rgba(0,0,0,.55);background:#fff no-repeat;z-index:60;pointer-events:none;overflow:hidden}#loupe::after{content:"";position:absolute;left:50%;top:22%;bottom:22%;width:2px;margin-left:-1px;background:#5a97ff;border-radius:1px}.grip::after{content:"";position:absolute;left:7px;top:2px;width:22px;height:22px;border-radius:50%;background:#5a97ff;border:3px solid #fff;box-sizing:border-box}
 @media (prefers-reduced-motion:reduce){button{transition:none}}
 /* ===== الواجهة الرئيسية الجديدة ===== */
 #lib{position:relative;background:radial-gradient(90% 320px at 50% 0,#3a1a78 0,rgba(11,13,18,0) 100%),var(--bg)}
@@ -351,6 +351,17 @@ canvas.live.shp{opacity:1}
 #upd .sp{position:absolute;left:50%;top:53px;pointer-events:none;z-index:30;animation:sparkFly var(--dur,.75s) cubic-bezier(.16,1,.3,1) forwards}
 #updl{position:fixed;inset-inline-end:108px;bottom:138px;max-width:min(62vw,260px);display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:18px;background:rgba(24,19,42,.96);border:1px solid #4a3f7a;color:#e6d6ff;font:700 13px/1.55 "Noto Kufi Arabic","Noto Sans Arabic",sans-serif;box-shadow:0 8px 24px rgba(50,15,120,.5);opacity:0;transform:translateY(6px) scale(.96);pointer-events:none;transition:opacity .25s,transform .25s;z-index:6}
 #updl.show{opacity:1;transform:none}#updl i{flex:none;width:9px;height:9px;border-radius:50%;background:#f472b6;box-shadow:0 0 8px currentColor}
+#bell{position:relative}#bell i{position:absolute;top:-3px;inset-inline-end:-3px;min-width:21px;height:21px;border-radius:11px;padding:0 5px;background:linear-gradient(135deg,#ff6fb5,#ff4d6d);color:#fff;font:700 11px/21px system-ui,sans-serif;text-align:center;font-style:normal;box-shadow:0 2px 8px rgba(255,77,109,.5)}
+#ntoast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);inset-inline:12px;max-width:520px;margin-inline:auto;z-index:70;background:linear-gradient(135deg,#3a2a74,#1d335c);color:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:2px;cursor:pointer;font-size:14px;border:1px solid #5a4aa8}
+#ntoast.in{animation:ntin .25s ease-out both}#ntoast.out{animation:ntout .25s ease-in both}@keyframes ntin{from{transform:translateY(-120%);opacity:0}}@keyframes ntout{to{transform:translateY(-120%);opacity:0}}
+#ntoast span{font-size:12.5px;color:#d9c9ff;line-height:1.5}
+.ncard{position:relative;background:#241a4a;border-radius:14px;padding:10px 12px 8px;margin:7px 0;border-inline-start:4px solid var(--nc,#5b9bff);cursor:pointer}.ncard.new{background:#2f2366;box-shadow:0 0 0 1px #6b55d8 inset}
+.ncard.new .nt b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff6fb5;margin-inline-end:7px}
+.nt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.nt b{font-size:15px}.nt time{font-size:11.5px;color:#a99bd6;flex:none}
+.nb{margin:5px 0 4px;white-space:pre-wrap;font-size:13.5px;line-height:1.7;color:#e6dcff;overflow-wrap:anywhere}
+.nm{display:flex;align-items:center;gap:8px;font-size:12px;color:#a99bd6}.nm span{flex:1}.nm button:not(.sx){border:0;border-radius:14px;min-height:30px;padding:0 12px;background:#3a2a74;color:#fff}
+.nf{display:block;margin:8px 0}.nf>span{display:block;font-size:13px;color:#cdbdf5;margin-bottom:2px}.nsw{display:flex;align-items:center;gap:10px;min-height:40px}.nsw input{width:20px;height:20px}
+.nst{font-size:13px;padding:8px 10px;border-radius:10px;background:#2a1f52;margin:8px 0}.nst.ok{color:#86efac}.nst.bad{color:#fda4af}.nbody code{background:#2a1f52;padding:2px 6px;border-radius:6px;font-size:12px;user-select:all}
 </style>
 </head>
 <body>
@@ -361,12 +372,14 @@ canvas.live.shp{opacity:1}
  <p class="love">لعيونج الحلوات <i>💜</i></p>
  <button id="splashGo">ابدئي</button>
 </div>
+<div id="ntoast" hidden role="status" aria-live="polite"></div>
 <section id="lib" dir="rtl">
  <div id="stars" aria-hidden="true"></div>
  <div class="lib-in">
   <div class="topbar">
    <button class="round" id="fback" aria-label="رجوع" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
    <div id="sbar"><button id="sbtn" aria-label="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><input id="q" type="search" placeholder="ابحث" aria-label="بحث" hidden></div>
+  <button class="round" id="bell" aria-label="الإشعارات" title="الإشعارات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.6 2H4.4zM10 20.6a2.2 2.2 0 004 0"/></svg><i id="bellN" hidden></i></button>
 
   </div>
   <div class="greet"><h1 id="gt">مرحبًا</h1><p id="gs"></p></div>
@@ -583,24 +596,84 @@ async function load(el){if(live.has(el))return;live.add(el);const p=b.pages[shee
  try{pic.src=p.img?await image(p.img):paperUrl(p)}catch(_){}}
 // selection works on single words, in reading order, on one page at a time
 let sel=null,before='hand';const cache={},ruler=document.createElement('canvas').getContext('2d');ruler.font='100px sans-serif';
-function toWords(list){const lines=[];[...list].sort((a,z)=>a[2]-z[2]).forEach(t=>{const l=lines.find(l=>Math.abs(l.y-t[2])<t[4]*.5);l?l.items.push(t):lines.push({y:t[2],items:[t]})});
- const out=[];lines.forEach((l,n)=>{const rtl=l.items.filter(t=>t[5]).length*2>l.items.length;l.items.sort((a,z)=>rtl?z[1]-a[1]:a[1]-z[1]);let last=null,edge=null,open=false;
+function toWords(list){const out=[];let n0=0;columns(list).forEach(g=>{n0=lineWords(g,n0,out)});return out}
+function lineWords(list,n0,out){const lines=[];[...list].sort((a,z)=>a[2]-z[2]).forEach(t=>{const l=lines.find(l=>Math.abs(l.y-t[2])<t[4]*.5);l?l.items.push(t):lines.push({y:t[2],items:[t]})});
+ lines.forEach((l,n)=>{const rtl=l.items.filter(t=>t[5]).length*2>l.items.length;l.items.sort((a,z)=>rtl?z[1]-a[1]:a[1]-z[1]);let last=null,edge=null,open=false;
   l.items.forEach(([t,x,y,w,h,r])=>{const full=ruler.measureText(t).width||1,gap=edge===null?1e9:rtl?edge-(x+w):x-edge;
    for(const m of t.matchAll(/\S+/g)){const a=ruler.measureText(t.slice(0,m.index)).width/full*w,k=ruler.measureText(m[0]).width/full*w,wx=r?x+w-a-k:x+a;
     // pieces that touch belong to the same word
-    if(last&&open&&m.index===0&&gap<h*.12){const end=Math.max(last.x+last.w,wx+k);last.x=Math.min(last.x,wx);last.w=end-last.x;last.t+=m[0]}else out.push(last={t:m[0],x:wx,y,w:k,h,line:n,rtl})}
-   open=!/\s$/.test(t);edge=rtl?x:x+w})});return out}
-async function wordsOf(p){if(!cache[p.img]){const l=await image('txt:'+p.img).catch(()=>null);if(!l)return null;cache[p.img]=toWords(l)}return cache[p.img]}
+    if(last&&open&&m.index===0&&gap<h*.12){const end=Math.max(last.x+last.w,wx+k);last.x=Math.min(last.x,wx);last.w=end-last.x;last.t+=m[0]}else out.push(last={t:m[0],x:wx,y,w:k,h,line:n0+n,rtl})}
+   open=!/\s$/.test(t);edge=rtl?x:x+w})});return n0+lines.length}
+// ---- ترتيب القراءة: يكشف العمودين (نص أكاديمي بعمودين) فلا يقفز التحديد بين العمودين ----
+function columns(list){
+ const n=list.length;if(n<14)return[list];
+ const hs=list.map(t=>t[4]).sort((a,z)=>a-z),mh=hs[n>>1]||10;let x0=1e9,x1=-1e9;list.forEach(t=>{x0=Math.min(x0,t[1]);x1=Math.max(x1,t[1]+t[3])});
+ const span=x1-x0;if(span<mh*12)return[list];
+ const B=Math.ceil(span/2)+2,cov=new Uint16Array(B);
+ list.forEach(t=>{const a=Math.max(0,Math.floor((t[1]-x0)/2)),z=Math.min(B-1,Math.ceil((t[1]+t[3]-x0)/2));for(let k=a;k<=z;k++)cov[k]++});
+ // الفاصل بين العمودين: شريط فارغ طويل حول منتصف الصفحة لا يعبره إلا القليل من الأسطر (عناوين)
+ const lo=Math.floor(B*.3),hi=Math.ceil(B*.7),tol=Math.max(1,Math.round(n*.06)),need=Math.ceil(mh*1.3/2);let best=null,s=-1;
+ for(let k=lo;k<=hi+1;k++){const ok=k<=hi&&cov[k]<=tol;if(ok&&s<0)s=k;else if(!ok&&s>=0){if(k-s>=need&&(!best||k-s>best[1]-best[0]))best=[s,k-1];s=-1}}
+ if(!best)return[list];
+ const gs=x0+best[0]*2,ge=x0+(best[1]+1)*2,cut=(gs+ge)/2,wide=[],A=[],Z=[];
+ list.forEach(t=>{if(t[1]<gs-2&&t[1]+t[3]>ge+2)wide.push(t);else((t[1]+t[3]/2)<cut?A:Z).push(t)});
+ if(A.length<n*.2||Z.length<n*.2)return[list];
+ const rtl=list.filter(t=>t[5]).length*2>n,bands=[];
+ wide.sort((a,z)=>a[2]-z[2]).forEach(t=>{const b=bands[bands.length-1];if(b&&Math.abs(b.y-t[2])<t[4]*.6)b.items.push(t);else bands.push({y:t[2],items:[t]})});
+ const zone=t=>{let k=0;while(k<bands.length&&bands[k].y<t[2])k++;return k},out=[];
+ for(let z=0;z<=bands.length;z++){const l=A.filter(t=>zone(t)===z),r=Z.filter(t=>zone(t)===z);(rtl?[r,l]:[l,r]).forEach(c=>{if(c.length)out.push(c)});if(z<bands.length)out.push(bands[z].items)}
+ return out}
+// ---- دقة حدود الكلمات: تقدير الخط يقيس بخط عام فيخطئ بحرف أو حرفين، فنصحّحه من حبر صورة الصفحة ----
+function fixLine(L,lum){
+ const vis=[...L].sort((a,z)=>a.x-z.x),h=Math.max(...L.map(w=>w.h)),
+  y0=Math.max(0,Math.round(Math.min(...L.map(w=>w.y)))),y1=Math.min(H-1,Math.round(Math.max(...L.map(w=>w.y+w.h)))),
+  xa=Math.max(0,Math.floor(vis[0].x-h*1.2)),xb=Math.min(W-1,Math.ceil(Math.max(...vis.map(w=>w.x+w.w))+h*1.2));
+ if(y1-y0<3||xb-xa<3)return;
+ const hist=new Array(32).fill(0);for(let y=y0;y<=y1;y+=2)for(let x=xa;x<=xb;x+=3)hist[lum(x,y)>>3]++;
+ let bi=0;hist.forEach((v,i)=>{if(v>hist[bi])bi=i});const bg=bi*8+4,ink=(x,y)=>Math.abs(lum(x,y)-bg)>64;
+ const col=new Uint16Array(xb-xa+1);for(let x=xa;x<=xb;x++){let n=0;for(let y=y0;y<=y1;y++)if(ink(x,y))n++;col[x-xa]=n}
+ const gmin=Math.max(2,Math.round(h*.14)),gaps=[];let s=-1;
+ for(let x=0;x<=col.length;x++){const blank=x<col.length&&col[x]===0;if(blank&&s<0)s=x;else if(!blank&&s>=0){if(x-s>=gmin)gaps.push([s+xa,x-1+xa]);s=-1}}
+ const inner=gaps.filter(g=>g[0]>xa&&g[1]<xb),tol=Math.max(3,h*.9);
+ // أقرب فراغ حقيقي بين كلمتين (الأعرض يفوز على فراغات ما بين الحروف)
+ const near=at=>{let best=null,bs=-1e9;for(const g of inner){const gw=g[1]-g[0]+1,d=Math.abs((g[0]+g[1])/2-at);if(d>tol+gw/2)continue;const sc=gw-d*.6;if(sc>bs){bs=sc;best=g}}return best};
+ const L0=vis.map(w=>w.x),R0=vis.map(w=>w.x+w.w),Lx=L0.slice(),Rx=R0.slice();
+ for(let i=0;i<vis.length-1;i++){const g=near((R0[i]+L0[i+1])/2);if(g){Rx[i]=g[0];Lx[i+1]=g[1]+1}}
+ // طرفا السطر: أول حبر حقيقي
+ const first=gaps.find(g=>g[0]===xa),last=gaps.find(g=>g[1]===xb);
+ if(first&&Math.abs(first[1]+1-L0[0])<=tol*1.5)Lx[0]=first[1]+1;
+ if(last&&Math.abs(last[0]-R0[vis.length-1])<=tol*1.5)Rx[vis.length-1]=last[0];
+ vis.forEach((w,i)=>{const a=Lx[i],z=Rx[i];if(z-a<Math.max(2,w.w*.4)||z-a>w.w*1.6+h)return;w.x=a;w.w=z-a;
+  // حدود الحبر العمودية لهذه الكلمة (تشمل الصاعد والنازل)
+  const ya=Math.max(0,Math.round(w.y-h*.12)),yb=Math.min(H-1,Math.round(w.y+w.h+h*.3)),need=Math.max(1,Math.round((z-a)*.015));let t=-1,u=-1;
+  for(let y=ya;y<=yb;y++){let n=0;for(let x=Math.max(0,Math.round(a));x<=Math.min(W-1,Math.round(z));x++)if(ink(x,y))n++;if(n>=need){if(t<0)t=y;u=y}}
+  if(t>=0&&u-t+1>=h*.4){w.bt=t;w.bb=u+1}})}
+async function refine(p,words){
+ try{const m=new Image();m.src=await image(p.img);await m.decode();const c=document.createElement('canvas');c.width=W;c.height=H;
+  const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(m,0,0,W,H);const px=q.getImageData(0,0,W,H).data;c.width=c.height=0;
+  const lum=(x,y)=>{const i=(y*W+x)*4;return(px[i]*77+px[i+1]*151+px[i+2]*28)>>8},lines=new Map();
+  words.forEach(w=>lines.has(w.line)?lines.get(w.line).push(w):lines.set(w.line,[w]));lines.forEach(L=>{try{fixLine(L,lum)}catch(_){}})}catch(_){}
+ return words}
+// حدود شريط التأشير لسطر: من حبر الكلمات الفعلي مع هامش صغير (لا يتجاوز 140٪ من ارتفاع الخط فلا يلمس السطر المجاور)
+const bandOf=l=>{const h=Math.max(...l.map(w=>w.h));let a=Math.min(...l.map(w=>w.bt??w.y)),z=Math.max(...l.map(w=>w.bb??w.y+w.h));const p=Math.max(1,(z-a)*.06);a-=p;z+=p;if(z-a>h*1.4){const m=(a+z)/2;a=m-h*.7;z=m+h*.7}return[a,z-a]};
+async function wordsOf(p){if(!cache[p.img]){const l=await image('txt:'+p.img).catch(()=>null);if(!l)return null;cache[p.img]=await refine(p,toWords(l))}return cache[p.img]}
 function nearest(words,x,y,limit){let best=-1,d=limit;words.forEach((w,n)=>{const q=Math.max(w.y-y,0,y-w.y-w.h)*4+Math.max(w.x-x,0,x-w.x-w.w);if(q<d){d=q;best=n}});return best}
 const spot=(el,cx,cy)=>{const r=el.getBoundingClientRect();return[(cx-r.left)*W/r.width,(cy-r.top)*H/r.height]};
 const picked=()=>sel.words.slice(sel.a,sel.z+1);
 function byLine(){const m=new Map();picked().forEach(w=>m.has(w.line)?m.get(w.line).push(w):m.set(w.line,[w]));return[...m.values()]}
+// عدسة مكبّرة فوق الإصبع أثناء سحب الدائرتين: الإصبع يغطي الكلام فلا يُرى أين ينتهي التحديد
+const loupe=(()=>{let d=null;
+ return{show(el,w,side,cx,cy){const img=el.querySelector('img');if(!img||!img.src)return;if(!d){d=document.createElement('div');d.id='loupe';document.body.append(d)}
+  const r=el.getBoundingClientRect(),k=r.width/W,mag=Math.max(2,Math.min(5,30/(w.h*k))),ex=w.x+(!!side!==w.rtl?w.w:0),ey=w.y+w.h/2,S=112;
+  d.style.backgroundImage='url("'+img.src+'")';d.style.backgroundSize=W*k*mag+'px '+H*k*mag+'px';d.style.backgroundPosition=(S/2-ex*k*mag)+'px '+(S/2-ey*k*mag)+'px';
+  const top=cy-S-70;d.style.left=Math.max(6,Math.min(innerWidth-S-6,cx-S/2))+'px';d.style.top=(top<6?cy+60:top)+'px';d.hidden=false},
+  hide(){if(d)d.hidden=true}}})();
 const grips=[0,1].map(side=>{const g=document.createElement('div');g.className='grip';g.setAttribute('aria-label',side?'نهاية التحديد':'بداية التحديد');
  let id=null,which=side,off=[0,0],cur=-1;
  // ثبات الإصبع: نحفظ المسافة بين الإصبع ومركز الكلمة عند اللمس فلا يقفز التحديد
  g.onpointerdown=e=>{e.preventDefault();e.stopPropagation();if(!sel)return;id=e.pointerId;which=side;g.setPointerCapture(id);g.classList.add('drag');
   const el=sheets()[b.pages.indexOf(sel.page)],r=el.getBoundingClientRect(),w=sel.words[side?sel.z:sel.a],k=r.width/W;
-  off=[e.clientX-(r.left+(w.x+(!!side!==w.rtl?w.w:0))*k),e.clientY-(r.top+(w.y+w.h/2)*k)];cur=w.line};
+  off=[e.clientX-(r.left+(w.x+(!!side!==w.rtl?w.w:0))*k),e.clientY-(r.top+(w.y+w.h/2)*k)];cur=w.line;loupe.show(el,w,which,e.clientX,e.clientY)};
  let at=null,raf=0;
  // يختار السطر أولاً (مع ثبات حتى يبتعد الإصبع بوضوح) ثم الكلمة داخل السطر
  const pick=(x,y)=>{const ws=sel.words;let L=cur,best=1e9;
@@ -610,14 +683,14 @@ const grips=[0,1].map(side=>{const g=document.createElement('div');g.className='
   cur=L;let n=-1,bd=1e9;ws.forEach((w,k)=>{if(w.line!==L)return;const d=x<w.x?w.x-x:x>w.x+w.w?x-w.x-w.w:0;if(d<bd){bd=d;n=k}});return n};
  const step=()=>{raf=0;if(id===null||!sel||!at)return;const v=$('view'),r=v.getBoundingClientRect(),edge=at[1]>r.bottom-60?10:at[1]<r.top+110?-10:0;if(edge)v.scrollBy(0,edge);
   const el=sheets()[b.pages.indexOf(sel.page)],[x,y]=spot(el,at[0]-off[0],at[1]-off[1]),n=pick(x,y),was=sel.a+':'+sel.z;if(n<0)return;
-  if(which){if(n>=sel.a)sel.z=n;else{sel.z=sel.a;sel.a=n;which=0}}else{if(n<=sel.z)sel.a=n;else{sel.a=sel.z;sel.z=n;which=1}}if(was!==sel.a+':'+sel.z)boxes(el);if(edge)raf=requestAnimationFrame(step)};
+  if(which){if(n>=sel.a)sel.z=n;else{sel.z=sel.a;sel.a=n;which=0}}else{if(n<=sel.z)sel.a=n;else{sel.a=sel.z;sel.z=n;which=1}}if(was!==sel.a+':'+sel.z)boxes(el);{const w=sel.words[which?sel.z:sel.a];loupe.show(el,w,which,at[0],at[1])}if(edge)raf=requestAnimationFrame(step)};
  g.onpointermove=e=>{if(e.pointerId!==id)return;const c=e.getCoalescedEvents?e.getCoalescedEvents():[],l=c.length?c[c.length-1]:e;at=[l.clientX,l.clientY];if(!raf)raf=requestAnimationFrame(step)};
- g.onpointerup=g.onpointercancel=()=>{id=null;g.classList.remove('drag')};g.onclick=e=>e.stopPropagation();return g});
+ g.onpointerup=g.onpointercancel=()=>{id=null;g.classList.remove('drag');loupe.hide()};g.onclick=e=>e.stopPropagation();return g});
 function boxes(el){const have=[...el.querySelectorAll('.pickbox')];if(!sel||b.pages[sheets().indexOf(el)]!==sel.page){have.forEach(e=>e.remove());return}
  const L=byLine();L.forEach((l,n)=>{const x=Math.min(...l.map(w=>w.x));let e=have[n];if(!e){e=document.createElement('div');e.className='pickbox';el.append(e)}
-  Object.assign(e.style,{left:x/12+'%',top:l[0].y/16+'%',width:(Math.max(...l.map(w=>w.x+w.w))-x)/12+'%',height:l[0].h/16+'%'})});
+  Object.assign(e.style,{left:x/12+'%',top:bandOf(l)[0]/16+'%',width:(Math.max(...l.map(w=>w.x+w.w))-x)/12+'%',height:bandOf(l)[1]/16+'%'})});
  have.slice(L.length).forEach(e=>e.remove());
- [sel.words[sel.a],sel.words[sel.z]].forEach((w,side)=>{const g=grips[side];g.style.left=(w.x+(!!side!==w.rtl?w.w:0))/12+'%';g.style.top=(w.y+w.h)/16+'%';if(g.parentNode!==el)el.append(g)})}
+ [sel.words[sel.a],sel.words[sel.z]].forEach((w,side)=>{const g=grips[side];g.style.left=(w.x+(!!side!==w.rtl?w.w:0))/12+'%';const bd=bandOf([w]);g.style.top=(bd[0]+bd[1])/16+'%';if(g.parentNode!==el)el.append(g)})}
 function refresh(){grips.forEach(g=>{if(!sel)g.remove()});live.forEach(boxes);$('selbar').hidden=!sel;if(!sel){$('tr').hidden=true;stopSpeak()}if(b)requestAnimationFrame(near)}
 function clearPick(){sel=null;$('out').hidden=true;refresh()}
 async function selectAt(el,cx,cy){const p=b.pages[sheets().indexOf(el)],tell=m=>$('hint').textContent=m;
@@ -717,8 +790,8 @@ $('view').addEventListener('click',e=>{if(held){held=false;return}const el=e.tar
 function shift(d){if(!sel)return;sel.z=Math.max(sel.a,Math.min(sel.words.length-1,sel.z+d));refresh()}
 $('more').onclick=()=>shift(1);$('less').onclick=()=>shift(-1);
 function changed(msg){const p=sel.page;redos.set(p,[]);i=b.pages.indexOf(p);paint(sheets()[i]);buttons();store();$('hint').textContent=msg}
-$('mark').onclick=()=>{if(!sel)return;byLine().forEach(l=>{const x=Math.min(...l.map(w=>w.x)),z=Math.max(...l.map(w=>w.x+w.w)),h=l[0].h,m=Math.round(l[0].y+h/2);
-  sel.page.s.push({t:'hi',c:hiColor,w:h,p:[[Math.round(x+h/2),m,.5],[Math.round(Math.max(x+h/2+1,z-h/2)),m,.5]]})});changed('تم التأشير')};
+$('mark').onclick=()=>{if(!sel)return;byLine().forEach(l=>{const x=Math.min(...l.map(w=>w.x)),z=Math.max(...l.map(w=>w.x+w.w)),[t0,h]=bandOf(l),m=Math.round(t0+h/2);
+  sel.page.s.push({t:'hi',c:hiColor,w:Math.round(h),p:[[Math.round(x+h/2),m,.5],[Math.round(Math.max(x+h/2+1,z-h/2)),m,.5]]})});changed('تم التأشير')};
 // removes any highlight stroke that touches the selected words
 $('unmark').onclick=()=>{if(!sel)return;const words=picked(),n=sel.page.s.length;
  sel.page.s=sel.page.s.filter(k=>{if(k.t!=='hi')return true;const xs=k.p.map(q=>q[0]),ys=k.p.map(q=>q[1]),r=k.w/2;return!words.some(w=>Math.min(...xs)-r<w.x+w.w-3&&Math.max(...xs)+r>w.x+3&&Math.min(...ys)-r<w.y+w.h*.7&&Math.max(...ys)+r>w.y+w.h*.3)});
@@ -1363,7 +1436,7 @@ window.TMpen={close};
 <script>
 // ===== التحقق من التحديث: دوامة الكريستال السكري =====
 (()=>{
-const APP_VER=45;                 // يجب أن يطابق رقم الإصدار في sw.js وversion.json
+const APP_VER=46;                 // يجب أن يطابق رقم الإصدار في sw.js وversion.json
 const UPDATE_REPO='';             // يُملأ تلقائياً أثناء بناء الـ APK على GitHub Actions (اسم-الحساب/اسم-المستودع). لا تكتبه يدوياً
 const box=$('upd'),vs=box.querySelector('.vs'),ob=box.querySelector('.ob'),of=box.querySelector('.of'),lab=$('updl'),labT=lab.querySelector('span'),dot=lab.querySelector('i');
 let busy=false,raf=0,t0=0,snap=false,snapP=0,lt=0;
@@ -1472,6 +1545,121 @@ let dragT=0;
 box.addEventListener('click',()=>{if(Date.now()-dragT<400)return;run()});
 box.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run()}});
 window.TMupd={run,ver:APP_VER};
+})();
+</script>
+<script>
+/* ===== مركز الإشعارات v46: صندوق وارد + ربط بتطبيق خارجي عبر واجهة بسيطة (راجع NOTIFICATIONS.md) ===== */
+(()=>{
+const MAXN=300,KEY='notif',TYPES={info:'#5b9bff',success:'#4ade80',warn:'#facc15',urgent:'#ff4d6d'};
+let N={cfg:{url:'',token:'',iv:60,on:true,sys:true,dev:'',cursor:''},items:[],st:null},ready=false,timer=0,busy=false,body=null,msg=null,tab='inbox',lastPull=0;
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(t,f,c)=>{const b=E('button',c||'',t);b.onclick=f;return b};
+const fmt=n=>(+n).toLocaleString('ar-EG');
+const openUrl=u=>{if(!/^https:\/\//i.test(u))return;const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.hidden=true;document.body.append(a);a.click();a.remove()};
+const clip=(v,n)=>String(v==null?'':v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').slice(0,n);
+const save=()=>io('readwrite',o=>o.put(N,KEY)).catch(()=>{});
+// قاعدة البيانات تُفتح بشكل غير متزامن عند بدء التطبيق، فننتظر جاهزيتها قبل القراءة (وإلا نمسح ما حُفظ سابقاً)
+const dbWait=()=>new Promise(ok=>{let n=0;const t=setInterval(()=>{if(db||++n>100){clearInterval(t);ok()}},40)});
+let loading=null;
+const load=()=>loading||(loading=(async()=>{await dbWait();let got=false;try{const v=await io('readonly',o=>o.get(KEY));got=true;if(v&&v.cfg){N.cfg={...N.cfg,...v.cfg};N.items=Array.isArray(v.items)?v.items:[];N.st=v.st||null}}catch(_){}
+ if(!N.cfg.dev){N.cfg.dev='d-'+uid();if(got||!db)save()}ready=true})());
+const unread=()=>N.items.filter(x=>!x.r).length;
+// ---- تحويل أي عنصر قادم من الخادم إلى شكل موحَّد وآمن (النص فقط، بدون HTML) ----
+function norm(x){if(!x||typeof x!=='object')return null;
+ const title=clip(x.title??x.subject??'',160),text=clip(x.body??x.message??x.text??'',4000);if(!title&&!text)return null;
+ let ts=x.time??x.ts??x.created_at??x.date??Date.now();if(typeof ts==='string'&&/^\d+$/.test(ts))ts=+ts;if(typeof ts==='number'&&ts<1e11)ts*=1000;ts=typeof ts==='number'?ts:Date.parse(ts);if(!isFinite(ts))ts=Date.now();
+ let id=x.id??x.uuid;id=id==null||id===''?'h'+[...(title+'|'+text+'|'+ts)].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7):clip(id,80);
+ const type=TYPES[x.type]?x.type:'info';let link=clip(x.link??x.url??'',600);if(!/^https:\/\//i.test(link))link='';
+ return{id:String(id),title,body:text,ts,type,from:clip(x.from??x.sender??'',60),link,r:0}}
+function merge(list,quiet){const have=new Set(N.items.map(x=>x.id)),fresh=[];
+ (Array.isArray(list)?list:[list]).forEach(raw=>{const n=norm(raw);if(n&&!have.has(n.id)){have.add(n.id);fresh.push(n)}});
+ if(!fresh.length)return[];fresh.sort((a,z)=>z.ts-a.ts);N.items=fresh.concat(N.items).sort((a,z)=>z.ts-a.ts).slice(0,MAXN);save();badge();
+ if(!quiet){toast(fresh);sysNotify(fresh)}if(body&&body.isConnected&&tab==='inbox')drawInbox();return fresh}
+// ---- الشارة على زر الجرس ----
+function badge(){const b=document.getElementById('bellN');if(!b)return;const n=unread();b.hidden=!n;b.textContent=n>99?'99+':fmt(n)}
+// ---- تنبيه صغير داخل التطبيق ----
+let tt=0;function toast(list){const t=document.getElementById('ntoast');if(!t)return;clearTimeout(tt);t.textContent='';
+ const h=E('b','',list.length>1?'🔔 '+fmt(list.length)+' إشعارات جديدة':'🔔 '+(list[0].title||'إشعار جديد'));t.append(h);if(list.length===1&&list[0].body)t.append(E('span','',list[0].body.slice(0,90)));
+ t.hidden=false;t.className='in';tt=setTimeout(()=>{t.className='out';setTimeout(()=>{t.hidden=true},250)},5500)}
+// ---- إشعارات النظام (أندرويد: Capacitor LocalNotifications، المتصفح: Notification عبر service worker) ----
+let chan=false;
+async function sysNotify(list){if(!N.cfg.sys||!list.length)return;const n=NP(),LN=n&&n.LocalNotifications;
+ const items=list.length>3?[{title:'🔔 '+fmt(list.length)+' إشعارات جديدة',body:list.slice(0,3).map(x=>x.title||x.body).join(' • '),id:''}]:list;
+ if(LN){try{const p=await LN.checkPermissions();if(p.display!=='granted')return;
+   if(!chan){try{await LN.createChannel({id:'tm-messages',name:'رسائل وتبليغات',description:'الرسائل القادمة من التطبيق المرتبط',importance:4,visibility:1,vibration:true,lights:true});chan=true}catch(_){}}
+   const base=Date.now()%2e9;await LN.schedule({notifications:items.map((x,k)=>({id:base+k,title:x.title||'TM',body:clip(x.body,300),channelId:'tm-messages',smallIcon:'ic_stat_tm',extra:{nid:x.id},schedule:{at:new Date(Date.now()+400)}}))})}catch(_){}return}
+ if(!document.hidden||!('Notification' in window)||Notification.permission!=='granted')return;
+ try{const reg=await navigator.serviceWorker.ready;items.forEach(x=>reg.showNotification(x.title||'TM',{body:clip(x.body,300),icon:'icon-192.png',badge:'icon-192.png',tag:'tm-'+(x.id||'many'),dir:'rtl',lang:'ar'}))}catch(_){}}
+async function askPerm(){const n=NP(),LN=n&&n.LocalNotifications;
+ if(LN){try{const p=await LN.requestPermissions();return p.display==='granted'}catch(_){return false}}
+ if(!('Notification' in window))return false;if(Notification.permission==='granted')return true;try{return(await Notification.requestPermission())==='granted'}catch(_){return false}}
+// ---- الطلب إلى خادم التطبيق الآخر ----
+function okUrl(v){try{const u=new URL(v);return u.protocol==='https:'||(u.protocol==='http:'&&/^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname))}catch(_){return false}}
+async function http(u,headers){const n=NP();
+ if(n&&n.CapacitorHttp){const r=await n.CapacitorHttp.get({url:u,headers,responseType:'json',connectTimeout:15000,readTimeout:20000});return{status:r.status,data:typeof r.data==='string'?JSON.parse(r.data):r.data}}
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+ try{const r=await fetch(u,{headers,cache:'no-store',signal:c.signal});let d=null;try{d=await r.json()}catch(_){}return{status:r.status,data:d}}finally{clearTimeout(t)}}
+function setStatus(ok,text){N.st={ok,text,t:Date.now()};save();if(body&&body.isConnected&&tab==='link')drawLink()}
+async function pull(manual){await load();const c=N.cfg;if(busy||!c.url)return false;if(!okUrl(c.url)){if(manual)setStatus(false,'العنوان يجب أن يبدأ بـ https://');return false}
+ if(!navigator.onLine){if(manual)setStatus(false,'لا يوجد اتصال بالإنترنت');return false}
+ busy=true;lastPull=Date.now();
+ try{const u=new URL(c.url);u.searchParams.set('_tmn','1');u.searchParams.set('device',c.dev);if(c.cursor)u.searchParams.set('after',c.cursor);
+  const h={Accept:'application/json'};if(c.token)h.Authorization='Bearer '+c.token;
+  const r=await http(u.toString(),h);
+  if(r.status===401||r.status===403){setStatus(false,'رُفض الدخول: تحقّق من مفتاح الوصول (Token)');return false}
+  if(r.status<200||r.status>=300){setStatus(false,'الخادم أجاب برمز '+r.status);return false}
+  const d=r.data,list=Array.isArray(d)?d:(d&&(d.items||d.notifications||d.messages||d.data))||[];
+  if(!Array.isArray(list)){setStatus(false,'شكل الاستجابة غير مفهوم (راجع NOTIFICATIONS.md)');return false}
+  const first=!N.cfg.cursor&&!N.items.length,fresh=merge(list,first);
+  if(d&&!Array.isArray(d)&&(d.cursor!=null||d.next!=null||d.last!=null)){N.cfg.cursor=clip(d.cursor??d.next??d.last,200)}
+  if(first&&fresh.length)toast([{title:'تم استلام '+fmt(fresh.length)+' إشعار',body:''}]);
+  setStatus(true,fresh.length?'وصل '+fmt(fresh.length)+' إشعار جديد':'متصل — لا جديد');save();return true}
+ catch(e){setStatus(false,'تعذّر الاتصال بالخادم'+(e&&e.name==='AbortError'?' (انتهت المهلة)':'')+(location.protocol==='https:'&&!NP()?' — إن كان الخادم لا يسمح بـ CORS فلن يعمل من المتصفح':''));return false}
+ finally{busy=false}}
+function schedule(){clearInterval(timer);timer=0;const c=N.cfg;if(!c.on||!c.url||!c.iv)return;timer=setInterval(()=>{if(!document.hidden)pull()},Math.max(15,c.iv)*1000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&N.cfg.on&&N.cfg.url&&Date.now()-lastPull>10000)pull()});
+addEventListener('online',()=>{if(ready&&N.cfg.on&&N.cfg.url)pull()});
+// ---- الواجهة ----
+const rel=ts=>{const s=(Date.now()-ts)/1000;if(s<45)return'الآن';if(s<3600)return'قبل '+fmt(Math.round(s/60))+' د';if(s<86400)return'قبل '+fmt(Math.round(s/3600))+' س';return new Date(ts).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})};
+async function openCenter(t='inbox'){await load();tab=t;body=E('div','lbody nbody');msg=E('p','lmsg');const tabs=E('div','ltabs');
+ [['inbox','📥 الوارد'+(unread()?' ('+fmt(unread())+')':'')],['link','🔗 الربط']].forEach(([k,n])=>{const x=E('button','',n);x.setAttribute('aria-pressed',k===t);x.onclick=()=>openCenter(k);tabs.append(x)});
+ openSheet([head('الإشعارات'),tabs,msg,body]);t==='inbox'?drawInbox():drawLink()}
+function drawInbox(){body.textContent='';const c=N.cfg;
+ const bar=E('div','gbar');if(c.url)bar.append(btn(busy?'…':'🔄 تحديث',async()=>{msg.textContent='جارٍ التحديث…';await pull(true);msg.textContent=N.st?N.st.text:'';drawInbox()}));
+ if(unread())bar.append(btn('✓ تعليم الكل كمقروء',()=>{N.items.forEach(x=>x.r=1);save();badge();drawInbox()}));
+ if(N.items.length)bar.append(btn('🗑 مسح الكل',()=>{if(!confirm('حذف كل الإشعارات؟'))return;N.items=[];save();badge();drawInbox()}));
+ if(bar.children.length)body.append(bar);
+ if(!N.items.length){body.append(E('p','lnote',c.url?'لا توجد إشعارات بعد. عند وصول رسالة من التطبيق المرتبط ستظهر هنا.':'لا توجد إشعارات. اربط التطبيق بتطبيقكم من تبويب «الربط» لتصلك الرسائل والتبليغات هنا.'));if(!c.url)body.append(btn('🔗 ربط التطبيق',()=>openCenter('link'),'main'));return}
+ N.items.forEach(x=>{const card=E('div','ncard'+(x.r?'':' new'));card.style.setProperty('--nc',TYPES[x.type]);
+  const top=E('div','nt');top.append(E('b','',x.title||'(بدون عنوان)'),E('time','',rel(x.ts)));card.append(top);
+  if(x.body)card.append(E('p','nb',x.body));
+  const meta=E('div','nm');if(x.from)meta.append(E('span','',x.from));
+  if(x.link)meta.append(btn('فتح الرابط ↗',e=>{e.stopPropagation();x.r=1;save();badge();openUrl(x.link)}));
+  const del=btn('✕',e=>{e.stopPropagation();N.items=N.items.filter(y=>y!==x);save();badge();drawInbox()},'sx');del.setAttribute('aria-label','حذف الإشعار');meta.append(del);card.append(meta);
+  card.onclick=()=>{x.r=x.r?0:1;save();badge();card.classList.toggle('new',!x.r)};body.append(card)})}
+function drawLink(){body.textContent='';const c=N.cfg,F=(l,v,ph,type)=>{const w=E('label','nf'),s=E('span','',l),i=E('input','sin');i.type=type||'text';i.value=v||'';i.placeholder=ph||'';i.autocomplete='off';i.spellcheck=false;if(type!=='password')i.dir='ltr';w.append(s,i);return[w,i]};
+ body.append(E('p','lnote','اكتب عنوان واجهة التطبيق الآخر. يفحص التطبيق العنوان بصمت ويُظهر ما يصل في «الوارد»، وينبّهك عبر إشعارات الجهاز عند وصول جديد. صيغة الاستجابة المطلوبة موضّحة في ملف NOTIFICATIONS.md.'));
+ const[w1,url]=F('عنوان الخادم (https)',c.url,'https://example.com/api/notifications'),[w2,tok]=F('مفتاح الوصول (Token) — اختياري',c.token,'يُرسل كـ Authorization: Bearer','password');
+ const iv=E('select','sin');[[0,'يدوياً فقط (زر تحديث)'],[30,'كل 30 ثانية'],[60,'كل دقيقة'],[300,'كل 5 دقائق'],[900,'كل 15 دقيقة']].forEach(([v,t])=>{const o=E('option','',t);o.value=v;if(+c.iv===v)o.selected=true;iv.append(o)});iv.setAttribute('aria-label','فترة الفحص');
+ const sw1=E('label','nsw'),on=document.createElement('input');on.type='checkbox';on.checked=!!c.on;sw1.append(on,E('span','','تفعيل الربط'));
+ const sw2=E('label','nsw'),sy=document.createElement('input');sy.type='checkbox';sy.checked=!!c.sys;sw2.append(sy,E('span','','إظهار الإشعارات في شريط الجهاز'));
+ body.append(w1,w2,E('p','lnote','فترة الفحص (تعمل أثناء فتح التطبيق):'),iv,sw1,sw2);
+ const st=E('p','nst'+(N.st?N.st.ok?' ok':' bad':''),N.st?N.st.text+' — '+rel(N.st.t):'لم يُجرَ أي فحص بعد');body.append(st);
+ body.append(btn('💾 حفظ وفحص الاتصال',async()=>{const u=url.value.trim();if(u&&!okUrl(u)){st.className='nst bad';st.textContent='العنوان يجب أن يبدأ بـ https:// (أو http://localhost للتجربة)';return}
+  if(u!==c.url)c.cursor='';Object.assign(c,{url:u,token:tok.value.trim(),iv:+iv.value,on:on.checked,sys:sy.checked});
+  if(c.sys&&!(await askPerm())){c.sys=false;sy.checked=false;msg.textContent='لم يُمنح إذن الإشعارات، فبقيت الإشعارات داخل التطبيق فقط'}
+  await save();schedule();if(!c.url){setStatus(true,'تم الحفظ');return}st.className='nst';st.textContent='جارٍ الفحص…';const ok=await pull(true);if(ok)badge()},'main'),
+  btn('🧪 إشعار تجريبي',async()=>{if(!(await askPerm())){msg.textContent='لم يُمنح إذن الإشعارات'}const n={id:'test-'+Date.now(),title:'إشعار تجريبي',body:'إذا ظهر لك هذا فالإشعارات تعمل ✅',type:'success',from:'TM'};merge([n]);msg.textContent='أُرسل إشعار تجريبي'}),
+  btn('🗑 فصل الربط',async()=>{if(!confirm('فصل الربط ومسح الإعدادات؟ (تبقى الإشعارات المحفوظة)'))return;Object.assign(c,{url:'',token:'',cursor:''});N.st=null;await save();schedule();drawLink()}));
+ const dev=E('p','lnote');dev.append('معرّف هذا الجهاز (يُرسل للخادم كمعامل device لاستهدافه): ');const code=E('code','',c.dev);code.dir='ltr';dev.append(code);body.append(dev)}
+// ---- واجهة برمجية للتطبيقات الأخرى داخل نفس الصفحة ----
+window.TMNotify={push:async(x)=>{await load();return merge(x).length},open:()=>openCenter('inbox'),unread:()=>unread(),pull:()=>pull(true)};
+// ---- ربط الواجهة ----
+const bell=document.getElementById('bell');if(bell)bell.onclick=()=>openCenter('inbox');
+const tz=document.getElementById('ntoast');if(tz)tz.onclick=()=>{tz.hidden=true;openCenter('inbox')};
+(async()=>{await load();badge();schedule();if(N.cfg.on&&N.cfg.url)setTimeout(()=>pull(),1800);
+ const n=NP();if(n&&n.LocalNotifications){try{n.LocalNotifications.addListener('localNotificationActionPerformed',()=>openCenter('inbox'))}catch(_){}}
+ if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.tm==='open-notifs')openCenter('inbox')})})();
 })();
 </script>
 </body>
