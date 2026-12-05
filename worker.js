@@ -49,7 +49,8 @@ export default {
       if (await bump(ctx, 'dev/' + dev, 72000) > 1) return json({ ok: true, skipped: 1 });
       const share = j.share === true;
       const docs = share && Array.isArray(j.docs) ? j.docs.slice(0, 8).map(x => ({ n: clip(x && x.n, 40).trim(), c: Math.min(999, Math.max(1, parseInt(x && x.c) || 1)) })).filter(x => x.n) : [];
-      const meta = { t: Date.now(), v: clip(j.v, 8), s: share ? 1 : 0, d: docs };
+      const mins = share ? Math.min(2880, Math.max(0, parseInt(j.m) || 0)) : 0;
+      const meta = { t: Date.now(), v: clip(j.v, 8), s: share ? 1 : 0, u: mins, d: docs };
       while (docs.length && bytes(meta) > 900) docs.pop();
       await env.NOTIFS.put('dev:' + dev, '1', { expirationTtl: 60 * 86400, metadata: meta });
       return json({ ok: true });
@@ -71,13 +72,14 @@ export default {
       if (!authed(req, env)) return json({ error: 'كلمة السر غير صحيحة' }, 401);
       let keys = [], cursor, pages = 0;
       do { const r = await env.NOTIFS.list({ prefix: 'dev:', cursor, limit: 1000 }); keys = keys.concat(r.keys); cursor = r.list_complete ? undefined : r.cursor; } while (cursor && ++pages < 20);
-      const now = Date.now(), H = 36e5, st = { total: keys.length, d1: 0, d7: 0, d30: 0, sharing: 0, versions: {}, docs: [] }, agg = {};
+      const now = Date.now(), H = 36e5, st = { total: keys.length, d1: 0, d7: 0, d30: 0, sharing: 0, sharingActive: 0, avgMin: 0, versions: {}, docs: [] }, agg = {}; let sumMin = 0;
       keys.forEach(k => {
         const m = k.metadata || {}, age = now - (m.t || 0);
         if (age < 36 * H) st.d1++; if (age < 7.5 * 24 * H) st.d7++; if (age < 30.5 * 24 * H) st.d30++;
         if (m.v) st.versions[m.v] = (st.versions[m.v] || 0) + 1;
-        if (m.s) { st.sharing++; (m.d || []).forEach(x => { const a = agg[x.n] || (agg[x.n] = { n: x.n, devices: 0, opens: 0 }); a.devices++; a.opens += x.c || 1; }); }
+        if (m.s) { st.sharing++; if (age < 36 * H) { st.sharingActive++; sumMin += m.u || 0; } (m.d || []).forEach(x => { const a = agg[x.n] || (agg[x.n] = { n: x.n, devices: 0, opens: 0 }); a.devices++; a.opens += x.c || 1; }); }
       });
+      st.avgMin = st.sharingActive ? Math.round(sumMin / st.sharingActive) : 0;
       st.docs = Object.values(agg).sort((a, b) => b.devices - a.devices || b.opens - a.opens).slice(0, 30);
       return json(st);
     }
@@ -133,7 +135,7 @@ $('send').onclick=async()=>{const b=$('send');b.disabled=true;say('جارٍ ال
  catch(e){say(e.message,'bad')}b.disabled=false};
 $('stat').onclick=async()=>{const box=$('stats');box.textContent='جارٍ التحميل…';try{const d=await call('/api/stats');box.textContent='';
  const row=(a,b)=>{const p=document.createElement('p');p.style.margin='4px 0';p.textContent=a+': '+b;box.append(p)};
- row('إجمالي الأجهزة (آخر 60 يوماً)',d.total);row('نشطة خلال 24 ساعة',d.d1);row('نشطة خلال 7 أيام',d.d7);row('نشطة خلال 30 يوماً',d.d30);row('وافقت على مشاركة أسماء الملازم',d.sharing);
+ row('إجمالي الأجهزة (آخر 60 يوماً)',d.total);row('نشطة خلال 24 ساعة',d.d1);row('نشطة خلال 7 أيام',d.d7);row('نشطة خلال 30 يوماً',d.d30);row('وافقت على المشاركة',d.sharing);row('متوسط مدة الاستخدام (دقيقة، آخر نبضة، ممن وافقوا)',d.avgMin);
  const v=Object.keys(d.versions).sort().map(k=>'v'+k+' ← '+d.versions[k]).join('، ');if(v)row('الإصدارات',v);
  const h=document.createElement('h3');h.style.cssText='font-size:15px;margin:12px 0 4px';h.textContent='الملازم الأكثر فتحاً (ممن وافقوا على المشاركة فقط)';box.append(h);
  d.docs.forEach(x=>{const c=document.createElement('div');c.className='card';c.style.setProperty('--c','#a06bff');const b=document.createElement('b');b.textContent=x.n;const s=document.createElement('small');s.textContent=x.devices+' جهاز — '+x.opens+' فتحة';c.append(b,s);box.append(c)});
